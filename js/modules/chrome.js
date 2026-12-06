@@ -53,7 +53,20 @@ export function initAnchors(scroller) {
     if (!el) return;
     e.preventDefault();
     scroller.scrollTo(id === 'hero' ? 0 : el.getBoundingClientRect().top + scrollY);
-    history.replaceState(null, '', `#${id}`);
+    // no #fragment in the URL: a refresh always starts again from the top
+  });
+}
+
+/* ---------------- Logo = start over ----------------
+   Clicking the Mentract logo reloads the site from the very top, so the entrance animation plays again. */
+export function initBrandReset() {
+  const brand = $('.nav__brand');
+  if (!brand) return;
+  brand.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;   // keep open-in-new-tab working
+    e.preventDefault();
+    window.scrollTo(0, 0);
+    location.replace(location.pathname + location.search);
   });
 }
 

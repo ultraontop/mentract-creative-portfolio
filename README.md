@@ -40,9 +40,11 @@ Sound is **on** by default when a reel plays (the `<video>` has no `muted` attri
 
 ## Section 08 choreography (js/modules/phones.js)
 
-`RISE 0–1.4s → FAN OUT 1.2–3.0 (3 left / 3 right) → HOLD → MERGE 4.4–5.4 → ROTATE 5.4–9.4 (two turns, one continuous speed profile; the screen swaps while the back faces the camera) → EXIT → repeat`.
-Pointer tilt, drag-orbit, scroll tilt and clicking the phone / side screens stay live; choosing a screen parks the loop in the spread-out "hold" for ~7 s.
-The phone is `3D Models/Iphone_14_Pro_Max_Silver.glb`. The screens are the original `App UI Graphics/Artboard 1–6.png` (thumbnails first; each full PNG then streams in as a new texture that replaces its thumbnail, uploaded ahead of time). The glass shows a crop window of each PNG that sits inside its lilac frame — same pixels, no stretching, nothing redrawn.
+Six copies of `3D Models/Iphone_14_Pro_Max_Silver.glb`, one per artboard: `ENTER 0–1.75s` (they glide in from both sides and gather into a fanned stack) → `FAN OUT 2.2–3.5` (a row of six on wide stages, a 3 × 2 grid on narrow ones) → `SHOWCASE 3.5–6.5` (each phone lifts forward in turn; its name shows in the readout) → `CONVERGE 6.5–7.7` → `ROTATE 7.7–8.7` (the stack makes one turn) → `DISPERSE 8.7–10.1` (they spread out past both sides) → the loop re-enters from there. Every pose is computed straight from the timeline, so there are no jumps; nothing moves downward. The camera eases in on the stack and out for the row. Pointer tilt, drag-orbit and scroll tilt stay live; clicking a phone lifts it and pauses the loop for ~7 s. The screens are the original `App UI Graphics/Artboard 1–6.png` (thumbnails first, then the full PNGs), shown through a crop window inside each artboard's lilac frame — same pixels, no stretching, nothing redrawn.
+
+## Start from the top
+
+Every load and refresh starts at section 01 with the entrance playing: `history.scrollRestoration = 'manual'`, any `#section` in the URL is dropped on load, and the nav links no longer write one. Clicking the Mentract logo in the top bar reloads the site from the start.
 
 ## Brand + type
 

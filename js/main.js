@@ -2,7 +2,7 @@
    Each section is its own module; heavy ones (WebGL, video) are loaded lazily as they approach the viewport. */
 import { LOGOS } from './config.js';
 import { $, watchVisible, onIntroReveal } from './modules/util.js';
-import { initSmoothScroll, initAnchors, initScrollState, initReveal, initCursor } from './modules/chrome.js';
+import { initSmoothScroll, initAnchors, initScrollState, initReveal, initCursor, initBrandReset } from './modules/chrome.js';
 import { initLightbox } from './modules/lightbox.js';
 import { initManifesto } from './modules/manifesto.js';
 import { initPosterWall } from './modules/posters.js';
@@ -17,6 +17,7 @@ const lazy = (el, load, margin = '600px') => {
 const scroller = initSmoothScroll();
 window.__scroller = scroller;
 safe('anchors', () => initAnchors(scroller));
+safe('brand-reset', initBrandReset);
 safe('scroll-state', initScrollState);
 safe('cursor', initCursor);
 safe('lightbox', initLightbox);

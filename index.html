@@ -20,6 +20,11 @@
 
   <script>
     document.documentElement.classList.replace('no-js', 'js');
+    // every load / refresh starts at the top (01) with the entrance playing: no scroll restoration, no #section jump
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    window.scrollTo(0, 0);
+    addEventListener('pagehide', function () { window.scrollTo(0, 0); });
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('has-intro');
   </script>
   <script type="importmap">
@@ -36,7 +41,7 @@
 
 <!-- ============ Global chrome ============ -->
 <header class="nav" id="nav">
-  <a class="nav__brand" href="#hero" aria-label="Mentract Creatives — top">
+  <a class="nav__brand" href="./" aria-label="Mentract Creatives — reload from the start">
     <img src="_derived/logo/full-cream.svg" alt="Mentract Creatives" width="154" height="30">
   </a>
   <nav class="nav__links" aria-label="Primary">
