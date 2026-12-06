@@ -15,7 +15,7 @@ export const SITE = {
   instagramUrl: 'https://www.instagram.com/__mentract_creatives__/',
   facebook: 'Mentract Creatives',
   facebookUrl: 'https://www.facebook.com/profile.php?id=61597364607751',
-  email: null,       // add an address here to enable the "email" route in the contact form
+  email: 'mentractcreatives@gmail.com',   // the brief form's SEND EMAIL button writes to this address
 };
 
 /* ---------------- Logos (the favicon file on disk is spelled "Fevicon.svg") ---------------- */
@@ -48,8 +48,8 @@ export const VIDEOS = [
   {
     id: 'vexo',
     title: 'Vex-O Product Reel',
-    file: 'Final Out - VEX-O.mp4',
-    src: asset('Motion Graphics/Final Out - VEX-O.mp4'),
+    file: 'Final Out - Vex-O.mp4',
+    src: asset('Motion Graphics/Final Out - Vex-O.mp4'),   // must match the file name's exact case (Vercel is case-sensitive)
     poster: '_derived/video/vexo.jpg',
     duration: 15,
     meta: '1920×1080 · 60 fps · 0:15',

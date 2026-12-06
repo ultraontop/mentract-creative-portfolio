@@ -1,4 +1,4 @@
-﻿/* Design tokens — Mentract Creatives brand palette, SF Pro Display type system, motion */
+/* Design tokens — Mentract Creatives brand palette, SF Pro Display type system, motion */
 :root {
   /* Brand — sampled from the logo files, the campaign posters and the studio intro reel */
   --ink: #0B0B0B;          /* logo black */
@@ -33,6 +33,12 @@
   --ease-back: cubic-bezier(.34, 1.56, .64, 1);
 
   --nav-h: 64px;
+
+  /* corner radii — one scale for every box, bar and button */
+  --r-xs: 6px;    /* tiny tags / timecodes */
+  --r-sm: 12px;   /* buttons, inner images, inputs */
+  --r: 18px;      /* cards, nav, panels */
+  --r-lg: 24px;   /* large stages: player, 3D stage, manifesto frame */
 }
 
 /* derived tokens must resolve per tone, so they live on the tone element itself */

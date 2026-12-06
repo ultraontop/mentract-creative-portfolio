@@ -23,7 +23,7 @@ or double-click `start.bat` (or `npm start`), then open http://localhost:5173. A
 2. In Vercel: **Add New → Project → import the repo**. Framework preset **Other**, leave Build Command and Output Directory empty (`vercel.json` already sets `framework: null`; the site is served straight from the repo root). Deploy.
 3. All asset paths are relative and case-correct (Vercel serves from Linux, which is case-sensitive). Folder names contain spaces (`App UI Graphics/…`); they are URL-encoded by `js/config.js`.
 
-Largest files: `Motion Graphics/Final Output - Claude.mp4` (~45 MB), `Final Out - VEX-O.mp4` (~20 MB). Both are under GitHub's 100 MB per-file limit.
+Largest files: `Motion Graphics/Final Output - Claude.mp4` (~45 MB), `Final Out - Vex-O.mp4` (~5 MB). Both are under GitHub's 100 MB per-file limit.
 
 ## Section 01 — 3D dot-matrix mark (js/modules/mark3d.js)
 
