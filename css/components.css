@@ -89,6 +89,10 @@
 .lightbox__nav--next { right: 20px; }
 body.is-locked { overflow: hidden; }
 
+/* touch devices: the fixed nav re-blurs everything scrolling under it on every frame — solid instead */
+@media (hover: none), (pointer: coarse) {
+  .nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in srgb, var(--navy-deep) 97%, transparent); }
+}
 @media (max-width: 900px) {
   .nav { grid-template-columns: 1fr auto auto; gap: 12px; }
   .nav__links { display: none; }

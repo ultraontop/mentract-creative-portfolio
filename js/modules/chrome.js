@@ -70,22 +70,28 @@ export function initBrandReset() {
   });
 }
 
-/* ---------------- Nav index, progress bar, current link ---------------- */
+/* ---------------- Nav index, progress bar, current link ----------------
+   Section positions are measured once (and again only when the page's size changes), so scrolling does no layout reads:
+   each frame just compares scrollY with cached numbers and writes one transform. */
 export function initScrollState() {
   const sections = $$('.section');
   const idx = $('#navIdx');
   const bar = $('#progressBar');
   const links = $$('.nav__links a');
-  let ticking = false, lastIdx = '';
+  let ticking = false, lastIdx = '', tops = [], max = 1, lastP = -1;
 
+  const measure = () => {
+    tops = sections.map((s) => s.getBoundingClientRect().top + scrollY);
+    max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  };
   const update = () => {
     ticking = false;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.transform = `scaleX(${max > 0 ? clamp(scrollY / max, 0, 1) : 0})`;
-    const mid = innerHeight * 0.45;
-    let current = sections[0];
-    for (const s of sections) { if (s.getBoundingClientRect().top <= mid) current = s; }
-    const n = current.dataset.index;
+    const p = clamp(scrollY / max, 0, 1);
+    if (Math.abs(p - lastP) > 0.0005) { lastP = p; bar.style.transform = `scaleX(${p})`; }
+    const line = scrollY + innerHeight * 0.45;
+    let k = 0;
+    for (let i = 0; i < tops.length; i++) if (tops[i] <= line) k = i;
+    const current = sections[k], n = current.dataset.index;
     if (n !== lastIdx) {
       lastIdx = n; idx.textContent = n;
       links.forEach((a) => a.classList.toggle('is-current', a.getAttribute('href') === `#${current.id}`));
@@ -93,10 +99,10 @@ export function initScrollState() {
   };
   const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
   addEventListener('scroll', req, { passive: true });
-  addEventListener('resize', req);
-  update();
+  addEventListener('resize', () => { measure(); req(); }, { passive: true });
+  if ('ResizeObserver' in window) new ResizeObserver(() => { measure(); req(); }).observe(document.body);
+  measure(); update();
 }
-
 /* ---------------- Reveal on scroll ---------------- */
 export function initReveal() {
   const els = $$('.reveal, .line-mask');
@@ -107,27 +113,35 @@ export function initReveal() {
   els.forEach((e) => io.observe(e));
 }
 
-/* ---------------- Custom cursor ---------------- */
+/* ---------------- Custom cursor ----------------
+   Eases toward the pointer with a frame-rate-independent spring and stops its animation loop once it has caught up,
+   so an idle mouse costs nothing (and 120/144 Hz screens move it at the same speed as 60 Hz ones). */
 export function initCursor() {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
   const c = $('#cursor'), label = $('#cursorLabel');
   document.body.classList.add('has-cursor');
-  let x = -100, y = -100, cx = x, cy = y, on = false;
+  let x = -100, y = -100, cx = x, cy = y, on = false, raf = 0, last = 0, lastTarget = null;
+  const frame = (now) => {
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    const k = 1 - Math.exp(-dt * 16);
+    cx = lerp(cx, x, k); cy = lerp(cy, y, k);
+    if (Math.abs(cx - x) < 0.15 && Math.abs(cy - y) < 0.15) { cx = x; cy = y; raf = 0; }
+    c.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
+    if (raf) raf = requestAnimationFrame(frame);
+  };
+  const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   addEventListener('pointermove', (e) => {
     x = e.clientX; y = e.clientY;
     if (!on) { on = true; c.classList.add('is-on'); cx = x; cy = y; }
+    wake();
+    if (e.target === lastTarget) return;              // the hover state only changes when the element under the pointer does
+    lastTarget = e.target;
     const t = e.target.closest ? e.target.closest('[data-cursor]') : null;
     if (t) { label.textContent = t.dataset.cursor; c.classList.add('has-label'); c.classList.remove('on-link'); }
     else {
       c.classList.remove('has-label');
-      c.classList.toggle('on-link', !!(e.target.closest && e.target.closest('a, button, .row, .poster, .pick, .card')));
+      c.classList.toggle('on-link', !!(e.target.closest && e.target.closest('a, button, .row, .poster, .card')));
     }
   }, { passive: true });
   document.addEventListener('pointerleave', () => { on = false; c.classList.remove('is-on'); });
-  const loop = () => {
-    cx = lerp(cx, x, 0.22); cy = lerp(cy, y, 0.22);
-    c.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-    requestAnimationFrame(loop);
-  };
-  loop();
 }

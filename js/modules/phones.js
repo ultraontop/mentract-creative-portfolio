@@ -10,9 +10,10 @@
    artboards' lilac frame never shows on the glass. Click a phone to bring it forward (the loop pauses for a few seconds). */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoomEnvironment } from 'three/addons/RoomEnvironment.js';
 import { ARTBOARDS, PHONE_MODEL } from '../config.js';
-import { clamp, damp, lerp, trackPointer, observeSize, visibleLoop, webglAvailable, isCoarse, prefersReducedMotion } from './util.js';
+import { clamp, damp, lerp, trackPointer, observeSize, visibleLoop, webglAvailable, isCoarse, prefersReducedMotion, pixelRatioFor } from './util.js';
 
 /* ---------- timeline (seconds) ---------- */
 const TL = {
@@ -37,6 +38,45 @@ const TAU = Math.PI * 2;
 const STACK_RANK = [4, 2, 0, 1, 3, 5];
 const SIDE = [-1, -1, -1, 1, 1, 1];             // artboards 1–3 go left, 4–6 go right
 const OUT_RANK = [2, 1, 0, 0, 1, 2];            // 0 = innermost on its side
+
+/* Bake every visible part of the phone model into one mesh per material (transforms applied), keeping the screen apart so
+   each phone can show its own artboard. Cuts ~55 draw calls per phone to roughly the number of materials. Returns null
+   (and the caller keeps the original model) if anything doesn't merge cleanly. */
+function bakeByMaterial(root, model, screenMesh) {
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const m = new THREE.Matrix4();
+  const groups = new Map();
+  let screen = null, ok = true;
+  model.traverse((o) => {
+    if (!o.isMesh || !o.visible || !ok) return;
+    let g = o.geometry.clone();
+    m.multiplyMatrices(inv, o.matrixWorld);
+    g.applyMatrix4(m);
+    if (m.determinant() < 0) {                       // mirrored part: flip the triangle winding back
+      if (g.index) { const a = g.index.array; for (let i = 0; i < a.length; i += 3) { const t = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = t; } }
+      else for (const attr of Object.values(g.attributes)) {   // non-indexed: swap the 2nd and 3rd vertex of every triangle
+        const a = attr.array, s = attr.itemSize;
+        for (let v = 0; v < attr.count; v += 3) for (let c = 0; c < s; c++) { const t = a[(v + 1) * s + c]; a[(v + 1) * s + c] = a[(v + 2) * s + c]; a[(v + 2) * s + c] = t; }
+      }
+    }
+    for (const k of Object.keys(g.morphAttributes)) delete g.morphAttributes[k];
+    if (o === screenMesh) { screen = new THREE.Mesh(g, o.material); screen.userData.screen = true; return; }
+    if (Array.isArray(o.material)) { ok = false; return; }
+    const key = `${o.material.uuid}|${g.index ? 'i' : 'n'}|${Object.keys(g.attributes).sort().join(',')}`;
+    if (!groups.has(key)) groups.set(key, { mat: o.material, list: [] });
+    groups.get(key).list.push(g);
+  });
+  if (!ok || !screen) return null;
+  const out = new THREE.Group();
+  for (const { mat, list } of groups.values()) {
+    const merged = list.length === 1 ? list[0] : mergeGeometries(list);
+    if (!merged) return null;
+    out.add(new THREE.Mesh(merged, mat));
+  }
+  out.add(screen);
+  return out;
+}
 
 function blobTexture() {
   const c = document.createElement('canvas'); c.width = c.height = 128;
@@ -66,9 +106,9 @@ export async function initPhones(stage, canvas, nameEl, fallbackEl, hud) {
   if (!webglAvailable()) return useFallback();
 
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: (window.devicePixelRatio || 1) < 1.5, alpha: true, powerPreference: 'high-performance' }); }
   catch { return useFallback(); }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isCoarse() ? 1.5 : 2));
+  renderer.setPixelRatio(pixelRatioFor(innerWidth, innerHeight * 0.8, { budget: 2.2e6 }));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -126,6 +166,8 @@ export async function initPhones(stage, canvas, nameEl, fallbackEl, hud) {
   template.scale.setScalar(s);
   const PW = size.x * s;                            // phone width in world units
   const templateScreenMat = screenMesh.material;
+  const baked = bakeByMaterial(template, model, screenMesh);
+  if (baked) { template.remove(model); template.add(baked); }
 
   // The model's wallpaper UV covers only the centre strip u∈[0.2695, 0.7305] of a square texture, and is mirrored.
   // Each artboard is the dark app panel on a lilac frame; the glass shows a crop window of the untouched PNG (same pixels,
@@ -141,16 +183,31 @@ export async function initPhones(stage, canvas, nameEl, fallbackEl, hud) {
   const phoneTex = tex.map(windowed);
   phoneTex.forEach((c) => renderer.initTexture(c));
 
-  /* ---------- six phones ---------- */
+  /* ---------- six phones ----------
+     With the model baked, every body material is drawn ONCE for all six phones (an InstancedMesh per material, one instance
+     per phone), and only the screens — each showing its own artboard — are separate meshes: ~40 draw calls instead of ~330. */
+  const bodyMatrix = new THREE.Matrix4().makeScale(s, s, s);       // template scale, applied to every instance
+  const instanced = baked ? baked.children.filter((c) => !c.userData.screen).map((c) => {
+    const im = new THREE.InstancedMesh(c.geometry, c.material, n);
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    im.frustumCulled = false;                                        // instances move far apart; the bounds would be stale
+    rig.add(im);
+    return im;
+  }) : [];
+  const screenGeo = baked ? baked.children.find((c) => c.userData.screen).geometry : null;
   const phones = ARTBOARDS.map((a, i) => {
-    const body = template.clone(true);              // geometry + body materials are shared; only the screen is per-phone
     const mat = templateScreenMat.clone();
     mat.emissive = new THREE.Color(0xffffff); mat.emissiveIntensity = 1; mat.toneMapped = false;
     mat.color = new THREE.Color(0x000000); mat.emissiveMap = phoneTex[i];
-    body.traverse((o) => { if (o.isMesh && o.material === templateScreenMat) o.material = mat; });
+    let body;
+    if (baked) { body = new THREE.Mesh(screenGeo, mat); body.scale.setScalar(s); }
+    else {                                                           // fallback: full clone per phone
+      body = template.clone(true);
+      body.traverse((o) => { if (o.isMesh && (o.material === templateScreenMat || o.userData.screen)) o.material = mat; });
+    }
     const g = new THREE.Group(); g.add(body); g.userData.idx = i;
     rig.add(g);
-    return { g, mat, i, glow: 1, lift: 0 };
+    return { g, mat, i, glow: 1, lift: 0, q: { x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, s: 1 } };
   });
 
   /* Full-resolution originals stream in one at a time. A GPU texture can't change size in place, so each original becomes
@@ -176,7 +233,9 @@ export async function initPhones(stage, canvas, nameEl, fallbackEl, hud) {
   /* ---------- layout: a row of six on wide stages, a 3 × 2 grid on narrow ones ---------- */
   const L = { grid: false, sc: 1, d: 1.2, dy: 2.4, halfW: 4, camZ: 7 };
   const layout = (w, h) => {
+    renderer.setPixelRatio(pixelRatioFor(w, h, { budget: 2.2e6 }));
     renderer.setSize(w, h, false);
+    L.top = stage.getBoundingClientRect().top + scrollY; L.h = h;
     const aspect = w / h; camera.aspect = aspect;
     L.grid = aspect < 1.05;
     let visH;
@@ -218,10 +277,12 @@ export async function initPhones(stage, canvas, nameEl, fallbackEl, hud) {
       P.out[i] = { ...pose(), x: SIDE[i] * (offX(zOut) + r * 0.6), y: (r - 1) * 0.28, z: zOut, ry: SIDE[i] * 0.85, rz: -SIDE[i] * 0.08 };
     }
   };
-  const mix = (a, b, t) => ({
-    x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), z: lerp(a.z, b.z, t),
-    rx: lerp(a.rx, b.rx, t), ry: lerp(a.ry, b.ry, t), rz: lerp(a.rz, b.rz, t), s: lerp(a.s, b.s, t),
-  });
+  // blends two poses into a reusable scratch object (no allocations inside the render loop)
+  const mixInto = (o, a, b, t) => {
+    o.x = lerp(a.x, b.x, t); o.y = lerp(a.y, b.y, t); o.z = lerp(a.z, b.z, t);
+    o.rx = lerp(a.rx, b.rx, t); o.ry = lerp(a.ry, b.ry, t); o.rz = lerp(a.rz, b.rz, t); o.s = lerp(a.s, b.s, t);
+    return o;
+  };
 
   /* ---------- state + interaction ---------- */
   let ct = 0, frozenUntil = 0, focus = -1;
@@ -242,18 +303,20 @@ export async function initPhones(stage, canvas, nameEl, fallbackEl, hud) {
       const r = stage.getBoundingClientRect();
       ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
       raycaster.setFromCamera(ndc, camera);
-      const hit = raycaster.intersectObjects(phones.map((p) => p.g), true)[0];
+      const hit = raycaster.intersectObjects([...phones.map((p) => p.g), ...instanced], true)[0];
       if (!hit) return;
+      if (hit.object.isInstancedMesh && hit.instanceId !== undefined) { select(hit.instanceId); return; }
       let o = hit.object; while (o && o.userData.idx === undefined) o = o.parent;
       if (o) select(o.userData.idx);
     },
   });
-  let scrollP = 0.5;
-  const readScroll = () => { const r = stage.getBoundingClientRect(); scrollP = clamp((innerHeight - r.top) / (innerHeight + r.height), 0, 1); };
-  addEventListener('scroll', readScroll, { passive: true }); readScroll();
+  // scroll tilt: computed from the cached stage position (re-measured now and then, since content above can change height)
+  let scrollP = 0.5, remeasure = 0;
+  const readScroll = () => { scrollP = clamp((innerHeight - (L.top - scrollY)) / (innerHeight + (L.h || 1)), 0, 1); };
 
   /* ---------- the loop ---------- */
   let phaseName = '', lastLayout = '', camDolly = 1;
+  const instM = new THREE.Matrix4();                               // reused every frame
   const driver = visibleLoop(stage, (dt, t) => {
     const now = performance.now();
     const frozen = now < frozenUntil;
@@ -261,6 +324,8 @@ export async function initPhones(stage, canvas, nameEl, fallbackEl, hud) {
     if (!frozen && !(ptr.inside && ptr.down)) ct += dt * (reduce ? 0.5 : 1);
     if (ct >= TL.loop) ct -= TL.loop;
 
+    if (++remeasure % 90 === 0) L.top = stage.getBoundingClientRect().top + scrollY;
+    readScroll();
     const lk = `${L.grid}|${L.d.toFixed(3)}|${L.camZ.toFixed(3)}|${(L.aspect || 0).toFixed(3)}`;
     if (lk !== lastLayout) { lastLayout = lk; buildPoses(); }
 
@@ -278,22 +343,22 @@ export async function initPhones(stage, canvas, nameEl, fallbackEl, hud) {
       let q;
       if (ct < TL.enter[1]) {                                     // enter: outer phones lead, inner ones follow
         const st = TL.enter[0] + r * 0.12 + (SIDE[i] > 0 ? 0.05 : 0);
-        q = mix(P.out[i], P.stack[i], E.out(seg(ct, st, st + 1.3)));
+        q = mixInto(p.q, P.out[i], P.stack[i], E.out(seg(ct, st, st + 1.3)));
       } else if (ct < TL.fan[0]) {
         q = P.stack[i];
       } else if (ct < TL.show[0]) {                               // fan out: front (inner) phones lead
         const st = TL.fan[0] + k * 0.035;
-        q = mix(P.stack[i], P.row[i], E.io(seg(ct, st, st + 1.1)));
+        q = mixInto(p.q, P.stack[i], P.row[i], E.io(seg(ct, st, st + 1.1)));
       } else if (ct < TL.converge[0]) {
         q = P.row[i];
       } else if (ct < TL.rotate[0]) {                            // converge: outer phones lead back in
         const st = TL.converge[0] + (2 - r) * 0.06;
-        q = mix(P.row[i], P.stack[i], E.io(seg(ct, st, st + 1.05)));
+        q = mixInto(p.q, P.row[i], P.stack[i], E.io(seg(ct, st, st + 1.05)));
       } else if (ct < TL.disperse[0]) {
         q = P.stack[i];
       } else {                                                    // disperse: front phones leave last
         const st = TL.disperse[0] + (2 - r) * 0.1;
-        q = mix(P.stack[i], P.out[i], E.in(seg(ct, st, st + 1.15)));
+        q = mixInto(p.q, P.stack[i], P.out[i], E.in(seg(ct, st, st + 1.15)));
       }
       // showcase lift (smoothed so it eases between phones)
       p.lift = damp(p.lift, i === active ? 1 : 0, 9, dt);
@@ -304,6 +369,11 @@ export async function initPhones(stage, canvas, nameEl, fallbackEl, hud) {
       p.g.position.set(q.x, q.y + bob + p.lift * 0.14, q.z + p.lift * 0.35);
       p.g.rotation.set(q.rx, q.ry * (1 - p.lift) + turn, q.rz);
       p.g.scale.setScalar(q.s * (1 + p.lift * 0.05));
+      if (instanced.length) {                                    // move this phone's body instance with it
+        p.g.updateMatrix();
+        instM.multiplyMatrices(p.g.matrix, bodyMatrix);
+        for (let j = 0; j < instanced.length; j++) instanced[j].setMatrixAt(i, instM);
+      }
       // how far this phone has travelled from the stack towards its row / grid slot (0 = stacked, 1 = spread or beyond)
       const dr = Math.hypot(P.row[i].x - P.stack[i].x, P.row[i].y - P.stack[i].y) || 1;
       rowness += Math.min(1, Math.hypot(q.x - P.stack[i].x, q.y - P.stack[i].y) / dr) / n;
@@ -311,6 +381,7 @@ export async function initPhones(stage, canvas, nameEl, fallbackEl, hud) {
     });
     camDolly = damp(camDolly, E.sine(clamp(rowness * 1.15, 0, 1)), 6, dt);
     camera.position.z = lerp(L.camZNear || L.camZ, L.camZ, camDolly);
+    for (let j = 0; j < instanced.length; j++) instanced[j].instanceMatrix.needsUpdate = true;
     const bottom = L.grid ? -(L.dy / 2 + PH / 2) : -PH / 2;
     blob.position.set(0, bottom - 0.12, -0.4);
     blob.scale.set(1 + rowness * (L.grid ? 0.6 : 2.4), 1, 1);
@@ -334,7 +405,7 @@ export async function initPhones(stage, canvas, nameEl, fallbackEl, hud) {
   });
 
   // test hook: ?debug lets you scrub the choreography from the console — window.__phone.seek(4.2)
-  if (/[?&]debug\b/.test(location.search)) window.__phone = { seek: (v) => { ct = v; frozenUntil = performance.now() + 60000; }, play: () => { frozenUntil = 0; } };
+  if (/[?&]debug\b/.test(location.search)) window.__phone = { seek: (v) => { ct = v; frozenUntil = performance.now() + 60000; }, play: () => { frozenUntil = 0; }, stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, pixelRatio: renderer.getPixelRatio() }) };
 
   return { kind: 'webgl', select, driver };
 }

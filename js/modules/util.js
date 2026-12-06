@@ -17,6 +17,15 @@ export function webglAvailable() {
   } catch { return false; }
 }
 
+/**
+ * Pixel ratio for a WebGL canvas of w × h CSS px: capped (1.5 on touch screens, 2 elsewhere) and lowered further so the
+ * canvas never renders more than `budget` device pixels — keeps 4K / high-DPR displays and phones smooth. Never below 1.
+ */
+export function pixelRatioFor(w, h, { max = isCoarse() ? 1.5 : 2, budget = 2.4e6 } = {}) {
+  const dpr = Math.min(window.devicePixelRatio || 1, max);
+  return Math.max(1, Math.min(dpr, Math.sqrt(budget / Math.max(1, w * h))));
+}
+
 /** Call fn(isVisible) whenever the element enters/leaves the viewport (with margin). */
 export function watchVisible(el, fn, margin = '120px') {
   const io = new IntersectionObserver(([e]) => fn(e.isIntersecting), { rootMargin: margin });

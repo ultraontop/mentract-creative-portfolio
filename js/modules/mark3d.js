@@ -12,7 +12,7 @@ import { SVGLoader } from 'three/addons/loaders/SVGLoader.js';
 import { MeshSurfaceSampler } from 'three/addons/math/MeshSurfaceSampler.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { LOGOS } from '../config.js';
-import { clamp, damp, trackPointer, observeSize, visibleLoop, webglAvailable, isCoarse, prefersReducedMotion, onIntroReveal } from './util.js';
+import { clamp, damp, trackPointer, observeSize, visibleLoop, webglAvailable, isCoarse, prefersReducedMotion, onIntroReveal, pixelRatioFor } from './util.js';
 
 const VERT = /* glsl */`
   uniform float uTime, uAspect, uPx, uDot, uHover, uEx, uAppear, uDisperse, uRef;
@@ -73,9 +73,9 @@ const FRAG = /* glsl */`
 export async function initMark(hero, canvas) {
   if (!webglAvailable()) return null;
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }); }
   catch { return null; }
-  const pr = Math.min(devicePixelRatio || 1, isCoarse() ? 1.75 : 2);
+  let pr = pixelRatioFor(innerWidth, innerHeight);   // re-fitted to the canvas size in the layout below
   renderer.setPixelRatio(pr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -162,9 +162,12 @@ export async function initMark(hero, canvas) {
   const pivot = new THREE.Group(); pivot.add(mark); scene.add(pivot);
 
   /* layout: the mark is ~54 % of the hero's height, centred horizontally, a little above the middle */
-  const L = { w: 1, h: 1, visH: 4, D: 400 };
+  const L = { w: 1, h: 1, visH: 4, D: 400, left: 0, top: 0 };
   observeSize(canvas, (w, h) => {
+    pr = pixelRatioFor(w, h);
+    renderer.setPixelRatio(pr); uniforms.uPx.value = pr;
     renderer.setSize(w, h, false);
+    const r = canvas.getBoundingClientRect(); L.left = r.left; L.top = r.top + scrollY;   // cached: no layout reads per pointer move
     camera.aspect = w / h;
     const D = Math.min(h * 0.54, w * 0.8, 600);               // on-screen diameter of the mark, px
     L.w = w; L.h = h; L.D = D;
@@ -182,7 +185,7 @@ export async function initMark(hero, canvas) {
   const aim = { x: 0, y: 0, px: -1e4, py: -1e4 };            // pointer: -1..1 across the viewport, plus px inside the canvas
   addEventListener('pointermove', (e) => {
     aim.x = (e.clientX / innerWidth) * 2 - 1; aim.y = (e.clientY / innerHeight) * 2 - 1;
-    const r = canvas.getBoundingClientRect(); aim.px = e.clientX - r.left; aim.py = e.clientY - r.top;
+    aim.px = e.clientX - L.left; aim.py = e.clientY - (L.top - scrollY);
   }, { passive: true });
   hero.addEventListener('pointerleave', () => { aim.px = aim.py = -1e4; });
   const spin = { yaw: 0, pitch: 0, vel: 0, down: false };

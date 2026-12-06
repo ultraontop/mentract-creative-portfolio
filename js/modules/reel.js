@@ -66,7 +66,7 @@ export function initReel() {
     marks.innerHTML = v.frames.map((f) => `<i style="left:${(f.t / v.duration) * 100}%"></i>`).join('');
     cards.innerHTML = v.frames.map((f, k) => `
       <button class="card" data-t="${f.t}" aria-label="Jump to ${f.label} at ${fmtTime(f.t)}">
-        <div class="card__img"><img src="${f.img}" alt="" loading="lazy" width="320" height="180"><span class="card__time mono">${fmtTime(f.t)}</span></div>
+        <div class="card__img"><img src="${f.img}" alt="" loading="lazy" decoding="async" width="320" height="180"><span class="card__time mono">${fmtTime(f.t)}</span></div>
         <div class="card__top mono"><span class="n">${String(k + 1).padStart(2, '0')}</span></div>
         <h4>${f.label}</h4><p>${f.note}</p>
       </button>`).join('');
@@ -130,8 +130,9 @@ export function initReel() {
     e.preventDefault();
   });
 
-  // pause when scrolled away
+  // pause when scrolled away or when the tab is hidden, so no video keeps decoding in the background
   watchVisible(player, (v) => { if (!v && !video.paused) { video.pause(); } }, '-10% 0px');
+  document.addEventListener('visibilitychange', () => { if (document.hidden && !video.paused) video.pause(); });
 
   select(0);
   return {

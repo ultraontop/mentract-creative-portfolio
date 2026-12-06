@@ -46,6 +46,14 @@ Six copies of `3D Models/Iphone_14_Pro_Max_Silver.glb`, one per artboard: `ENTER
 
 Every load and refresh starts at section 01 with the entrance playing: `history.scrollRestoration = 'manual'`, any `#section` in the URL is dropped on load, and the nav links no longer write one. Clicking the Mentract logo in the top bar reloads the site from the start.
 
+## Performance
+
+- WebGL canvases use `pixelRatioFor()` (`js/modules/util.js`): at most 1.5× on touch screens and 2× elsewhere, and lowered further so a canvas never renders more than ~2.4 M pixels (4K / high-DPR screens stay smooth). The hero's dot mark renders without MSAA (soft round dots don't need it).
+- Section 08 bakes the phone model into one mesh per material and draws each material once for all six phones (`InstancedMesh`): ~42 draw calls per frame instead of ~330. Poses are blended into reused objects; nothing is allocated per frame.
+- Every 3D scene stops rendering when it's off-screen or the tab is hidden (`visibleLoop`). The reel pauses when scrolled away or when the tab is hidden.
+- Scroll handlers do no layout reads: section and stage positions are cached and re-measured only when the page's size changes. The custom cursor's animation loop stops once it has caught up with the pointer.
+- Animations use `transform` / `opacity` only. Blur is limited to the video control bar and the nav on desktop; touch devices get solid tints instead.
+
 ## Brand + type
 
 Palette is sampled from the logo files, posters and intro reel: ink `#0B0B0B`, navy `#0A183B` / `#1D2E4A`, poster blue `#0044A6`, highlight blue `#3E8BFF`, logo cream `#F4E0C1`, paper `#F7EEDD` (css/tokens.css).

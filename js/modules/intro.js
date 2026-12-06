@@ -33,6 +33,7 @@ const ease = {
   smooth: (t) => t * t * (3 - 2 * t),
 };
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const PASSES = [false, true];                            // cream dots, then blue dots (reused every frame)
 
 /* ---- the favicon, rasterised once: the dots' destinations and the window that opens at the end ---- */
 async function loadMark() {
@@ -137,7 +138,7 @@ async function run() {
 
       // dots
       const fade = (1 - ease.smooth(clamp01(u / 0.38))) * (1 - fadeOut);
-      for (const pass of [false, true]) {
+      for (const pass of PASSES) {
         ctx.beginPath();
         for (const d of dots) {
           if (d.blue !== pass) continue;
