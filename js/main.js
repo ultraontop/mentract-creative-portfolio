@@ -1,0 +1,48 @@
+/* Mentract Creatives — entry point.
+   Each section is its own module; heavy ones (WebGL, video) are loaded lazily as they approach the viewport. */
+import { LOGOS } from './config.js';
+import { $, watchVisible, onIntroReveal } from './modules/util.js';
+import { initSmoothScroll, initAnchors, initScrollState, initReveal, initCursor } from './modules/chrome.js';
+import { initLightbox } from './modules/lightbox.js';
+import { initManifesto } from './modules/manifesto.js';
+import { initPosterWall } from './modules/posters.js';
+import { initContact } from './modules/contact.js';
+
+const safe = (name, fn) => { try { return fn(); } catch (err) { console.error(`[${name}]`, err); } };
+const lazy = (el, load, margin = '600px') => {
+  const io = watchVisible(el, (v) => { if (v) { io.disconnect(); load(); } }, margin);
+};
+
+/* ---- chrome ---- */
+const scroller = initSmoothScroll();
+window.__scroller = scroller;
+safe('anchors', () => initAnchors(scroller));
+safe('scroll-state', initScrollState);
+safe('cursor', initCursor);
+safe('lightbox', initLightbox);
+
+/* ---- light sections ---- */
+safe('manifesto', initManifesto);
+safe('poster-wall', initPosterWall);
+// after sections that inject .reveal nodes; the hero text reveals as the entrance's favicon window opens
+onIntroReveal(() => safe('reveal', initReveal));
+
+/* ---- 01 hero: the 3D Mentract mark (loops on its own, reacts to pointer / hover / drag / scroll) ---- */
+import('./modules/mark3d.js')
+  .then((m) => m.initMark($('#hero'), $('#markCanvas')))
+  .catch((e) => console.error('[mark3d]', e));
+
+/* ---- 04 reel + 12 contact (contact needs the reel for "replay") ---- */
+import('./modules/reel.js').then((m) => { const reel = m.initReel(); initContact({ replay: () => reel.replay() }); })
+  .catch((e) => { console.error('[reel]', e); safe('contact', () => initContact(null)); });
+
+/* ---- 08 3D phone ---- */
+lazy($('#phones'), () => import('./modules/phones.js').then((m) =>
+  m.initPhones($('#phoneStage'), $('#phoneCanvas'), $('#phoneName'), $('#phoneFallback'),
+    { phase: $('#phonePhase') })
+).catch((e) => console.error('[phones]', e)), '900px');
+
+/* favicon is wired from the logo manifest too, so the path lives in one place */
+const fav = document.querySelector('link[rel="icon"]');
+if (fav) fav.href = LOGOS.favicon;
+

@@ -1,0 +1,9 @@
+{
+  "name": "mentract-creatives-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mentract Creatives — portfolio site (static HTML / CSS / ES modules, Three.js vendored). No build step.",
+  "scripts": {
+    "start": "npx --yes http-server . -p 5173 -c-1"
+  }
+}

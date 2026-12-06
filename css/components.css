@@ -1,0 +1,111 @@
+/* Global chrome: nav, progress, cursor, lightbox */
+
+/* ---------- Nav ---------- */
+.nav {
+  position: fixed; z-index: 50; top: 14px; left: 50%;
+  transform: translateX(-50%);
+  width: min(calc(100% - 28px), 1180px);
+  height: var(--nav-h);
+  display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 28px;
+  padding: 0 14px 0 22px;
+  background: color-mix(in srgb, var(--navy-deep) 90%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  color: var(--paper);
+  border: 1px solid rgba(244, 224, 193, .18);
+}
+.nav__brand { display: flex; align-items: center; }
+.nav__brand img { height: 30px; width: auto; display: block; }
+.nav__links { display: flex; gap: 26px; justify-content: center; }
+.nav__links a {
+  font-weight: var(--fw-medium); font-size: 11px; line-height: 1; letter-spacing: .14em; text-transform: uppercase;
+  opacity: .66; transition: opacity .25s, color .25s; padding: 6px 0;
+}
+.nav__links a:hover, .nav__links a.is-current { opacity: 1; color: var(--blue-hi); }
+.nav__idx { font-weight: var(--fw-medium); font-size: 11px; line-height: 1; letter-spacing: .12em; opacity: .75; font-variant-numeric: tabular-nums; min-width: 2ch; }
+.nav__idx b { color: var(--blue-hi); font-weight: var(--fw-semi); }
+.nav__cta {
+  font-weight: var(--fw-semi); font-size: 11px; line-height: 1; letter-spacing: .12em; text-transform: uppercase;
+  padding: 14px 18px; background: var(--cream); color: var(--ink);
+  transition: background .3s, color .3s, transform .4s var(--ease-out);
+}
+.nav__cta:hover { background: var(--blue-hi); color: var(--ink); transform: translateY(-1px); }
+
+/* ---------- Progress rail ---------- */
+.progress { position: fixed; z-index: 60; left: 0; top: 0; width: 100%; height: 3px; pointer-events: none; }
+.progress i { display: block; height: 100%; width: 100%; background: var(--blue-hi); transform: scaleX(0); transform-origin: 0 50%; }
+
+/* ---------- Custom cursor (fine pointers only) ---------- */
+.cursor { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .js .cursor {
+    display: grid; place-items: center;
+    position: fixed; z-index: 80; left: 0; top: 0; width: 0; height: 0; pointer-events: none;
+    mix-blend-mode: difference; opacity: 0; transition: opacity .3s;
+  }
+  .cursor.is-on { opacity: 1; }
+  .cursor::before {
+    content: ''; position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px;
+    border: 1.5px solid #fff; border-radius: 50%;
+    transition: width .35s var(--ease-out), height .35s var(--ease-out), margin .35s var(--ease-out), background .3s;
+  }
+  .cursor::after { content: ''; position: absolute; width: 4px; height: 4px; margin: -2px 0 0 -2px; background: #fff; border-radius: 50%; }
+  .cursor span {
+    position: absolute; font-weight: var(--fw-semi); font-size: 10px; line-height: 1; letter-spacing: .12em; text-transform: uppercase;
+    color: #000; opacity: 0; transition: opacity .25s; white-space: nowrap;
+  }
+  .cursor.has-label::before { width: 84px; height: 84px; margin: -42px 0 0 -42px; background: #fff; }
+  .cursor.has-label::after { opacity: 0; }
+  .cursor.has-label span { opacity: 1; }
+  .cursor.on-link::before { width: 52px; height: 52px; margin: -26px 0 0 -26px; }
+  body.has-cursor, body.has-cursor a, body.has-cursor button { cursor: none; }
+  body.has-cursor input, body.has-cursor textarea { cursor: text; }
+}
+
+/* ---------- Lightbox ---------- */
+.lightbox {
+  position: fixed; inset: 0; z-index: 90;
+  display: grid; place-items: center;
+  background: rgba(10, 24, 59, .96); color: var(--paper);
+  padding: 72px 72px 64px;
+  opacity: 0; transition: opacity .35s;
+}
+.lightbox[hidden] { display: none; }
+.lightbox.is-open { opacity: 1; }
+.lightbox__fig { max-width: 100%; max-height: 100%; display: grid; place-items: center; transform: scale(.96); transition: transform .6s var(--ease-out); }
+.lightbox.is-open .lightbox__fig { transform: none; }
+.lightbox__fig img, .lightbox__fig video { max-height: calc(100vh - 150px); max-width: 100%; width: auto; object-fit: contain; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+.lightbox__cap { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; opacity: .75; padding: 0 60px; }
+.lightbox__close, .lightbox__nav {
+  position: absolute; width: 48px; height: 48px; display: grid; place-items: center;
+  border: 1px solid rgba(244,224,193,.35); border-radius: 50%; font-size: 18px; font-weight: var(--fw-medium);
+  transition: background .25s, color .25s, border-color .25s;
+}
+.lightbox__close:hover, .lightbox__nav:hover { background: var(--cream); border-color: var(--cream); color: var(--ink); }
+.lightbox__close { top: 20px; right: 20px; }
+.lightbox__nav { top: 50%; transform: translateY(-50%); }
+.lightbox__nav--prev { left: 20px; }
+.lightbox__nav--next { right: 20px; }
+body.is-locked { overflow: hidden; }
+
+@media (max-width: 900px) {
+  .nav { grid-template-columns: 1fr auto auto; gap: 12px; }
+  .nav__links { display: none; }
+  .lightbox { padding: 64px 16px 56px; }
+  .lightbox__nav { top: auto; bottom: 14px; transform: none; }
+}
+@media (max-width: 520px) {
+  .nav__idx { display: none; }
+  .nav__brand img { height: 24px; }
+  .nav__cta { padding: 12px 12px; }
+}
+
+/* ---------- Entrance: dot mesh → favicon → load through it (drawn by js/modules/intro.js; pointer-events none throughout) ---------- */
+.intro { display: none; }
+.has-intro .intro {
+  position: fixed; inset: 0; z-index: 200; display: block; pointer-events: none; background: var(--navy-deep);
+  /* safety net: if the script never runs, the overlay still clears itself */
+  animation: introFail .4s ease 3.2s forwards;
+}
+.intro__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@keyframes introFail { to { opacity: 0; visibility: hidden; } }

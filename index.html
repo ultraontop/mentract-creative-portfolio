@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mentract Creatives — Portfolio</title>
+  <meta name="description" content="Mentract Creatives is a visual & motion studio: social campaigns, motion reels and 3D mobile mockups.">
+  <meta name="theme-color" content="#0A183B">
+  <link rel="icon" type="image/svg+xml" href="Logo/Fevicon.svg">
+
+  <!-- SF UI Display is used where installed (Apple devices); Inter (400/600/900) is the web fallback -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap">
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/sections.css">
+
+  <script>
+    document.documentElement.classList.replace('no-js', 'js');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('has-intro');
+  </script>
+  <script type="importmap">
+    { "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+    } }
+  </script>
+</head>
+<body>
+
+<!-- ============ Entrance: dot mesh → favicon → load through it (js/modules/intro.js, ~1.9 s, never blocks input) ============ -->
+<div class="intro" aria-hidden="true"><canvas class="intro__canvas"></canvas></div>
+
+<!-- ============ Global chrome ============ -->
+<header class="nav" id="nav">
+  <a class="nav__brand" href="#hero" aria-label="Mentract Creatives — top">
+    <img src="_derived/logo/full-cream.svg" alt="Mentract Creatives" width="154" height="30">
+  </a>
+  <nav class="nav__links" aria-label="Primary">
+    <a href="#reel">Reel</a>
+    <a href="#social">Campaigns</a>
+    <a href="#phones">3D UI</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="nav__idx" aria-hidden="true"><b id="navIdx">01</b></div>
+  <a class="nav__cta" href="#contact">Direct connect <span aria-hidden="true">↗</span></a>
+</header>
+<div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
+<div class="cursor" id="cursor" aria-hidden="true"><span id="cursorLabel"></span></div>
+
+<main id="top">
+
+<!-- ============ 01 HERO ============ -->
+<section class="section hero" id="hero" data-tone="paper" data-index="01" aria-label="Hero">
+  <img class="hero__center-flat" src="Logo/Fevicon.svg" alt="" width="360" height="360">
+  <canvas class="hero__canvas" id="markCanvas" aria-hidden="true" data-cursor="Spin"></canvas>
+  <div class="hero__vignette" aria-hidden="true"></div>
+
+  <div class="hero__ui">
+    <div class="hero__top">
+      <p class="eyebrow reveal"><b>01</b> / MENTRACT CREATIVES — VISUAL &amp; MOTION STUDIO</p>
+      <a class="hero__badge reveal" href="#manifesto" aria-label="Mentract Creatives mark">
+        <svg viewBox="0 0 160 160" class="hero__ring" aria-hidden="true">
+          <defs><path id="ringPath" d="M80,80 m-64,0 a64,64 0 1,1 128,0 a64,64 0 1,1 -128,0"/></defs>
+          <text><textPath href="#ringPath" startOffset="0" textLength="398" lengthAdjust="spacing">MENTRACT CREATIVES • VISUAL &amp; MOTION STUDIO • </textPath></text>
+        </svg>
+        <img src="Logo/Fevicon.svg" alt="" width="84" height="84">
+      </a>
+    </div>
+
+    <h1 class="display hero__title" aria-label="Portfolio">
+      <span class="line-mask" style="--d:1"><span>Portfolio</span></span>
+    </h1>
+
+    <div class="hero__foot">
+      <p class="lede reveal" style="--d:3">Posters, reels and 3D interfaces — built with rhythm, tuned for attention.</p>
+      <div class="hero__cue reveal" style="--d:4">
+        <a href="#manifesto" class="hero__scroll"><span class="hero__scroll-line"></span>Scroll</a>
+        <p class="mono hero__hint"><i class="dot"></i> Drag to spin · dots react to your cursor</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 MANIFESTO ============ -->
+<section class="section manifesto" id="manifesto" data-tone="navy" data-index="02" aria-labelledby="manifestoTitle">
+  <div class="section__inner">
+    <p class="eyebrow reveal"><b>02</b> / CREATIVE MANIFESTO</p>
+
+    <div class="manifesto__frame hud hud--lg" id="manifestoFrame">
+      <i class="hud__c1"></i><i class="hud__c2"></i>
+      <span class="manifesto__sys mono">SYS_09 · HUD ACTIVE</span>
+      <span class="cross cross--a" aria-hidden="true"></span>
+      <span class="cross cross--b" aria-hidden="true"></span>
+      <span class="cross cross--c" aria-hidden="true"></span>
+      <h2 class="display manifesto__title" id="manifestoTitle" data-scrub>Built for attention. Engineered with rhythm.</h2>
+      <span class="manifesto__tc mono" id="manifestoTc">TC 00:00:00</span>
+    </div>
+
+    <div class="manifesto__cols">
+      <p class="lede reveal">Mentract is a small, sharp studio. We design for <strong>social, events and promotion</strong> — then make it move, make it dimensional, make it stick.</p>
+      <ul class="manifesto__list">
+        <li class="reveal" style="--d:1"><span class="mono">A</span><div><h3>Hook first</h3><p>The first second decides. We design it like a title card.</p></div></li>
+        <li class="reveal" style="--d:2"><span class="mono">B</span><div><h3>Rhythm second</h3><p>Spacing, easing and cuts follow one beat across every format.</p></div></li>
+        <li class="reveal" style="--d:3"><span class="mono">C</span><div><h3>Craft always</h3><p>Hairline detail, clean files, nothing left to chance.</p></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 REEL ============ -->
+<section class="section reel" id="reel" data-tone="ink" data-index="04" aria-labelledby="reelTitle">
+  <div class="section__inner">
+    <p class="eyebrow reveal"><b>04</b> / SHOWREEL HIGHLIGHTS</p>
+    <h2 class="display" id="reelTitle">
+      <span class="line-mask"><span>Frame</span></span>
+      <span class="line-mask" style="--d:1"><span>by <span class="light">frame.</span></span></span>
+    </h2>
+
+    <div class="reel__tabs" id="reelTabs" role="tablist" aria-label="Choose a reel"></div>
+
+    <div class="player hud hud--lg" id="player" data-cursor="Play">
+      <i class="hud__c1"></i><i class="hud__c2"></i>
+      <video id="reelVideo" playsinline preload="metadata"></video>
+      <div class="player__hud mono" aria-hidden="true">
+        <span class="player__rec"><i></i> <span id="playerState">Paused</span></span>
+      </div>
+      <button class="player__big" id="playerBig" aria-label="Play reel"><span>Play reel</span><small class="mono">Mentract Reel Studio</small></button>
+      <div class="player__bar">
+        <button id="pPlay" class="player__btn" type="button" aria-label="Play"></button>
+        <div class="player__scrub" id="pScrub" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <i class="player__buffer" id="pBuf"></i><i class="player__fill" id="pFill"></i><b class="player__knob" id="pKnob"></b>
+          <span class="player__marks" id="pMarks"></span>
+        </div>
+        <button id="pMute" class="player__btn" type="button" aria-label="Mute" aria-pressed="false"></button>
+        <button id="pFull" class="player__btn" type="button" aria-label="Full screen"></button>
+        <span class="player__dur mono" id="playerDur" aria-label="Duration">00:00</span>
+      </div>
+    </div>
+
+    <h3 class="mono reel__cards-title">Frame breakdown</h3>
+    <div class="cards" id="reelCards"></div>
+  </div>
+</section>
+
+<!-- ============ 05 SOCIAL ============ -->
+<section class="section social" id="social" data-tone="paper" data-index="05" aria-labelledby="socialTitle">
+  <div class="section__inner">
+    <p class="eyebrow reveal"><b>05</b> / SOCIAL &amp; CAMPAIGNS</p>
+    <div class="social__head">
+      <h2 class="display" id="socialTitle">
+        <span class="line-mask"><span>Campaigns</span></span>
+        <span class="line-mask" style="--d:1"><span>that <em class="accent" style="font-style:normal">hit hard.</em></span></span>
+      </h2>
+      <div class="social__tools reveal">
+        <span class="mono">Zoom</span>
+        <div class="social__zoom" id="posterZoom" role="group" aria-label="Grid density">
+          <button class="chip" data-cols="3" aria-pressed="false">Large</button>
+          <button class="chip" data-cols="5" aria-pressed="true">Wall</button>
+          <button class="chip" data-cols="9" aria-pressed="false">Index</button>
+        </div>
+      </div>
+    </div>
+    <div class="posters" id="posterGrid" style="--cols:5"></div>
+    <p class="mono social__foot"><span id="posterCount">09</span> posters · 1200×1500 · click to inspect the full file</p>
+  </div>
+</section>
+
+<!-- ============ 08 3D PHONE ============ -->
+<section class="section phones" id="phones" data-tone="navy" data-index="08" aria-labelledby="phonesTitle">
+  <div class="section__inner">
+    <p class="eyebrow reveal"><b>08</b> / UI &amp; 3D MOBILE MOCKUPS</p>
+    <h2 class="display" id="phonesTitle">
+      <span class="line-mask"><span>Interfaces</span></span>
+      <span class="line-mask" style="--d:1"><span>in 3D <span class="light">space.</span></span></span>
+    </h2>
+
+    <div class="phones__stage hud hud--lg" id="phoneStage" data-cursor="Tilt">
+      <i class="hud__c1"></i><i class="hud__c2"></i>
+      <canvas id="phoneCanvas" aria-label="Interactive 3D phone mockup"></canvas>
+      <div class="phones__fallback" id="phoneFallback" hidden></div>
+      <p class="phones__phase mono" aria-hidden="true"><i class="dot"></i><span id="phonePhase">Loading 3D model…</span></p>
+      <div class="phones__readout mono">
+        <span id="phoneName" aria-live="polite">01 — Net Worth Home</span>
+        <span id="phoneHint">Drag to orbit · click a screen</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 12 CONTACT ============ -->
+<section class="section contact" id="contact" data-tone="blue" data-index="12" aria-labelledby="contactTitle">
+  <div class="section__inner">
+    <p class="eyebrow reveal"><b>12</b> / START A PROJECT</p>
+    <h2 class="display display--md" id="contactTitle">
+      <span class="line-mask"><span>Let’s build</span></span>
+      <span class="line-mask" style="--d:1"><span>something</span></span>
+      <span class="line-mask" style="--d:2"><span><span class="light">unforgettable.</span></span></span>
+    </h2>
+
+    <div class="contact__grid">
+      <div class="contact__left">
+        <a class="btn btn--dm" id="dmBtn" href="#" target="_blank" rel="noopener">Direct connect [DM] <span class="arrow">↗</span></a>
+        <ul class="contact__details mono">
+          <li><a class="row" href="https://wa.me/94757336896" target="_blank" rel="noopener"><span>WhatsApp</span><b>075 733 6896 <i aria-hidden="true">↗</i></b></a></li>
+          <li><a class="row" href="https://www.instagram.com/__mentract_creatives__/" target="_blank" rel="noopener"><span>Instagram</span><b class="handle">@__mentract_creatives__ <i aria-hidden="true">↗</i></b></a></li>
+          <li><a class="row" href="https://www.facebook.com/profile.php?id=61597364607751" target="_blank" rel="noopener"><span>Facebook</span><b>Mentract Creatives <i aria-hidden="true">↗</i></b></a></li>
+        </ul>
+      </div>
+
+      <form class="form" id="contactForm" novalidate>
+        <label class="field"><span class="mono">Name</span><input name="name" type="text" autocomplete="name" placeholder="Your name" required></label>
+        <label class="field"><span class="mono">Project</span><input name="project" type="text" placeholder="Poster set, reel, 3D mockup…" required></label>
+        <label class="field"><span class="mono">Email</span><input name="email" type="email" autocomplete="email" placeholder="you@studio.com"></label>
+        <button class="btn" type="submit">Prepare brief <span class="arrow">→</span></button>
+        <div class="form__result" id="formResult" hidden>
+          <p class="mono">Brief ready — send it on any channel</p>
+          <textarea id="briefText" readonly rows="4"></textarea>
+          <div class="form__actions">
+            <button type="button" class="btn btn--ghost" id="copyBrief" style="--h:42px">Copy brief</button>
+            <a class="btn btn--ghost" id="sendWa" href="https://wa.me/94757336896" target="_blank" rel="noopener" style="--h:42px">WhatsApp</a>
+            <a class="btn btn--ghost" id="sendDm" href="#" target="_blank" rel="noopener" style="--h:42px">Instagram</a>
+          </div>
+        </div>
+        <p class="form__err mono" id="formErr" role="alert" hidden></p>
+      </form>
+    </div>
+
+    <footer class="foot">
+      <img src="_derived/logo/full-cream.svg" alt="Mentract Creatives" class="foot__logo" width="174" height="34">
+      <p class="mono">© <span id="year">2026</span> Mentract Creatives</p>
+      <button class="foot__replay" id="replayReel">✱ End of scroll — replay motion reel? ↑</button>
+    </footer>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ Lightbox ============ -->
+<div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Asset viewer">
+  <button class="lightbox__close" id="lbClose" aria-label="Close">✕</button>
+  <button class="lightbox__nav lightbox__nav--prev" id="lbPrev" aria-label="Previous">←</button>
+  <button class="lightbox__nav lightbox__nav--next" id="lbNext" aria-label="Next">→</button>
+  <figure class="lightbox__fig" id="lbFig"></figure>
+  <p class="lightbox__cap mono" id="lbCap"></p>
+</div>
+
+<script type="module" src="js/modules/intro.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
+
+
+

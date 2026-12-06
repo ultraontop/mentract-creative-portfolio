@@ -1,0 +1,49 @@
+﻿/* Design tokens — Mentract Creatives brand palette, SF Pro Display type system, motion */
+:root {
+  /* Brand — sampled from the logo files, the campaign posters and the studio intro reel */
+  --ink: #0B0B0B;          /* logo black */
+  --navy-deep: #0A183B;    /* intro-reel background */
+  --navy: #1D2E4A;         /* logo navy */
+  --blue: #0044A6;         /* poster blue */
+  --blue-hi: #3E8BFF;      /* poster highlight blue, for use on dark */
+  --cream: #F4E0C1;        /* logo cream */
+  --paper: #F7EEDD;        /* light page surface (lightened logo cream) */
+  --paper-2: #EDE0C8;
+
+  /* Semantic, set per section via [data-tone] */
+  --bg: var(--paper);
+  --fg: var(--ink);
+  --accent: var(--blue);
+  --accent-2: var(--navy);
+
+  /* Type — SF UI Display, three styles only: Black 900 · Semibold 600 · Regular 400.
+   Fallbacks only matter where SF isn't installed (Inter supplies the same three weights). */
+  --font: 'SF UI Display', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fw-regular: 400;   /* Regular — body copy, small supporting details */
+  --fw-medium: 600;    /* alias of Semibold — there is no 500 in this system */
+  --fw-semi: 600;      /* Semibold — titles, headers, labels, UI */
+  --fw-bold: 900;      /* Black — hero + focal display headlines */
+
+  --pad-x: clamp(20px, 4vw, 64px);
+  --pad-y: clamp(80px, 12vw, 160px);
+  --max: 1440px;
+
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-back: cubic-bezier(.34, 1.56, .64, 1);
+
+  --nav-h: 64px;
+}
+
+/* derived tokens must resolve per tone, so they live on the tone element itself */
+:root, [data-tone] {
+  --muted: color-mix(in srgb, var(--fg) 62%, transparent);
+  --hair: color-mix(in srgb, var(--fg) 20%, transparent);
+  --hair-strong: color-mix(in srgb, var(--fg) 68%, transparent);
+}
+
+[data-tone='paper']  { --bg: var(--paper);     --fg: var(--ink);   --accent: var(--blue);    --accent-2: var(--navy); }
+[data-tone='navy']   { --bg: var(--navy-deep); --fg: var(--paper); --accent: var(--blue-hi); --accent-2: var(--cream); }
+[data-tone='ink']    { --bg: var(--ink);       --fg: var(--paper); --accent: var(--blue-hi); --accent-2: var(--cream); }
+[data-tone='blue']   { --bg: var(--blue);      --fg: #FFFFFF;      --accent: var(--cream);   --accent-2: var(--cream); }
+
