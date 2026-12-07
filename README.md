@@ -1,7 +1,7 @@
 # Mentract Creatives — Portfolio Web
 
 Static, dependency-free site (plain HTML / CSS / ES modules, Three.js vendored locally). **No build step.**
-Six sections, in this order: 01 Hero · 02 Manifesto · 03 Graphic Design (campaigns) · 04 Video Editing · 05 Motion Graphics · 06 Contact. Nav: Design · Editing · Motion · Contact (`#social`, `#editing`, `#motion`, `#contact`).
+Seven sections, in this order: 01 Hero · 02 About me · 03 Manifesto · 04 Graphic Design (campaigns) · 05 Video Editing · 06 Motion Graphics · 07 Contact. Nav: About · Design · Editing · Motion · Contact (`#about`, `#social`, `#editing`, `#motion`, `#contact`).
 Services: **Graphic Design · Motion Graphics · Video Editing**. (The 3D phone section was removed.)
 
 ## Run it locally
@@ -33,11 +33,15 @@ The circular **MENTRACT CREATIVES • VISUAL & MOTION STUDIO** stamp in the top-
 
 A 2D canvas overlay, ~2.3 s, `pointer-events: none` (the page underneath is live): **1. mesh** — a regular dot grid ripples on across the whole display; **2. gather** — every dot travels into the Mentract favicon (`Logo/Fevicon.svg`), so the mesh and the mark are the same dots; **3. rotate** — the formed dot-favicon makes one clean turn, starting as the last dots land; **4. load** — the favicon opens as a window (the SVG's own vector outline, crisp at any size), still turning, and grows past the screen edges to reveal the site. The mesh draws immediately; if the SVG is slow it keeps rippling until it arrives, and if it never does the overlay fades away. The hero text and the hero's 3D dot mark start on the `intro:reveal` event (`onIntroReveal()` in `js/modules/util.js`, with a fallback timer). Skipped for `prefers-reduced-motion`.
 
-## Video players (sections 04 + 05, js/modules/player.js)
+## Section 02 — About me (js/modules/about.js)
+
+`about me/me.png` (exact path; Vercel is case-sensitive) sits on a solid brand-blue disc inside a curved MENTRACT CREATIVES ring, masked so the head rises out of the disc, and shifted so the face sits on the disc's centre line. A pure-white copy of the favicon (`_derived/logo/mark-white.svg`) glows white dead-centre on the face void (void centre measured at 48.54% / 35% of the image; slow turn + breathing white glow; it lifts on hover). Four 3D liquid-glass badges in order — Photoshop, Illustrator, After Effects, Premiere Pro — sit at the stage corners (`js/modules/badges3d.js`, ported from adobe-3d-badges.js: extruded rounded-rect body, cream-white chrome sides, dark-blue glass face with clearcoat + iridescence, CanvasTexture emblem with each app's letter colour and glow, reflections lit in brand blue / cream / white). Drag a badge to spin it (inertia, then it settles face-on; works with touch), hover to boost its glow with a slight lift and tilt, and a shine line sweeps one badge at a time, Ps → Ai → Ae → Pr, every 5 s. One full-width canvas draws each badge in a small square over its slot (no perspective skew, tiny fill cost); nothing renders while off-screen or in a hidden tab; physical transmission is off (nothing to refract on a transparent canvas, and it would cost an extra pass). Without WebGL the flat CSS tiles show instead. `?debug` exposes `window.__badges.stats()` / `.state()`. The stage and badge slots slide in from the sides when the portrait reaches the middle of the screen and slide back out once it leaves — every time, both directions; only a class is toggled and the motion is `transform`/`opacity`, with the idle loops paused while out of view. Brand palette only: dark-blue ground (with a soft blue glow, like the other dark sections), white type, cream for the lower brand line and highlights, blue for labels; no grid. Highlights: 2.5+ years (since June 2024), 1,000+ projects, office job + active freelance. The Design / Video Editing / Motion Graphics rows expand one at a time and link to their sections. To update the years later, edit the "2.5+" in `index.html`.
+
+## Video players (sections 05 + 06, js/modules/player.js)
 
 One shared player drives both the Video Editing section (`editing.js`: list of edits) and the Motion Graphics section (`reel.js`: one tab per piece + frame-breakdown cards). Sound is **on** by default (the `<video>` has no `muted` attribute); the mute button toggles it. If a browser ever refuses audible playback without a click, it falls back to muted and the button shows it. Controls are Apple-style rounded, frosted icon buttons; full screen uses the native video player on iPhone. Starting one player pauses the other; each pauses when scrolled away or when the tab is hidden. The player takes each video's shape from `aspect` (vertical 9:16 edits are sized by height so they fit on screen).
 
-## Adding a video edit (section 04)
+## Adding a video edit (section 05)
 
 1. Put the file in `Video Editing/` (web-sized; under 25 MB if uploading on github.com).
 2. In `js/config.js`, copy the entry in `EDITS` and set `src: asset('Video Editing/<exact file name>')` — the exact upper/lower case of the file name (Vercel is case-sensitive).
@@ -72,9 +76,9 @@ vercel.json · package.json · .gitignore · start.bat · README.md
 css/        tokens · base · components · sections
 js/config.js        all content: copy, paths, screens
 js/main.js          entry; lazy-loads WebGL / video modules
-js/modules/         intro · mark3d · manifesto · player · reel · editing · posters · contact · chrome · lightbox · util
+js/modules/         intro · mark3d · about · badges3d · manifesto · player · reel · editing · posters · contact · chrome · lightbox · util
 vendor/three/       three.js r187 + SVGLoader, MeshSurfaceSampler (used by the hero mark)
 Video Editing/      video_editing_file.mp4 (web copy; the 85 MB original is kept outside the repo)
 _derived/           generated thumbnails, video frames, and the cream full-logo lockup cut from Logo/Main Full Logo.svg
-Logo/ Design Graphics/ Motion Graphics/   your originals (untouched)
+Logo/ Design Graphics/ Motion Graphics/ about me/   your originals (untouched)
 ```

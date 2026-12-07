@@ -1,5 +1,5 @@
 /* ==================================================================
-   Sections — 01 hero · 02 manifesto · 03 graphic design · 04 video editing · 05 motion graphics · 06 contact
+   Sections — 01 hero · 02 about me · 03 manifesto · 04 graphic design · 05 video editing · 06 motion graphics · 07 contact
 ================================================================== */
 
 /* ---------------- 01 HERO ---------------- */
@@ -39,7 +39,120 @@
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); animation: blink 1.4s infinite; display: inline-block; flex: none; }
 @keyframes blink { 50% { opacity: .2; } }
 
-/* ---------------- 02 MANIFESTO ---------------- */
+/* ---------------- 02 ABOUT ME ----------------
+   Brand palette only — dark blue ground, white type, cream brand highlights, blue accents (no grid, no greys).
+   `--soft` is white at reduced strength for secondary copy, `--line` a cream hairline. */
+.about {
+  --soft: rgba(255,255,255,.7); --line: rgba(244,224,193,.18); --muted: var(--soft);
+  padding-block: clamp(72px, 9vw, 128px);
+  background: radial-gradient(70% 60% at 82% 18%, color-mix(in srgb, var(--blue) 24%, var(--navy-deep)), var(--navy-deep) 70%);
+}
+.about .eyebrow { color: var(--soft); }
+.about__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
+.about__visual { --stage: min(100%, 560px); position: relative; -webkit-user-select: none; user-select: none; }   /* dragging a badge never selects text */
+
+/* portrait stage: a solid brand-blue disc inside a curved MENTRACT CREATIVES ring; the head rises out of the disc's top edge */
+.about__stage { position: relative; width: var(--stage); aspect-ratio: 1; margin: 0 auto; transition: transform 1.15s var(--ease-out), opacity .9s var(--ease-out); }
+.about__disc { position: absolute; inset: 11%; border-radius: 50%; background: var(--blue); box-shadow: inset 0 0 0 1.5px rgba(244,224,193,.3), 0 30px 80px rgba(3,8,24,.6); }
+.about__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: spin 80s linear infinite; }
+.about__ring text { font-family: var(--font); font-weight: var(--fw-semi); font-size: 6.2px; letter-spacing: .2em; fill: rgba(244,224,193,.8); }
+/* the face (void centre at 48.54% / 35% of me.png) sits exactly on the disc's vertical centre line */
+.about__fig {
+  position: absolute; left: 5.34%; top: 7.1%; width: 92%; margin: 0;
+  /* lower half follows the disc; the top band stays open so the head can rise above it */
+  -webkit-mask: radial-gradient(ellipse 42.4% 47.6% at 48.54% 52.4%, #000 99.3%, transparent 100%) 0 0 / 100% 100% no-repeat,
+                linear-gradient(#000, #000) 0 0 / 100% 28% no-repeat;
+          mask: radial-gradient(ellipse 42.4% 47.6% at 48.54% 52.4%, #000 99.3%, transparent 100%) 0 0 / 100% 100% no-repeat,
+                linear-gradient(#000, #000) 0 0 / 100% 28% no-repeat;
+}
+.about__fig > img { width: 100%; height: auto; display: block; }
+/* pure-white Mentract mark, dead centre on the face: slow turn + breathing white glow; lifts on hover */
+.about__mark { position: absolute; left: 48.54%; top: 35%; width: 12.5%; aspect-ratio: 1; translate: -50% -50%; transition: scale .6s var(--ease-out); }
+.about__mark img { position: relative; width: 100%; height: 100%; display: block; filter: drop-shadow(0 0 4px rgba(255,255,255,.85)) drop-shadow(0 0 12px rgba(255,255,255,.45)); animation: markTurn 16s linear infinite; }
+.about__glow { position: absolute; inset: -80%; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.42), rgba(255,255,255,.12) 34%, transparent 64%); animation: markGlow 3.2s ease-in-out infinite alternate; }
+.about__stage:hover .about__mark { scale: 1.14; }
+@keyframes markTurn { to { rotate: 360deg; } }
+@keyframes markGlow { from { opacity: .45; scale: .9; } to { opacity: 1; scale: 1.06; } }
+
+/* software tiles (3D badge look) at the stage corners, in order Ps · Ai (top) · Ae · Pr (bottom).
+   The <li> slides in/out; the tile floats and keeps its tilt; the name sits under the tile. */
+.about__apps { position: absolute; top: 0; left: 50%; width: var(--stage); aspect-ratio: 1; translate: -50% 0; pointer-events: none; }   /* same square as the stage */
+.app { position: absolute; z-index: 2; display: grid; justify-items: center; gap: 8px; width: clamp(64px, 7vw, 92px); transition: transform 1.25s var(--ease-out), opacity 1s var(--ease-out); }
+.app--ps { left: -7%; top: -3%; transition-delay: .06s; }
+.app--ai { right: -7%; top: -3%; transition-delay: .12s; }
+.app--ae { left: -7%; bottom: -2%; transition-delay: .16s; }
+.app--pr { right: -7%; bottom: -2%; transition-delay: .22s; }
+.app__tile {
+  --tilt: perspective(600px) rotateX(14deg) rotateY(-22deg);
+  position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 24%;
+  background: linear-gradient(150deg, rgba(255,255,255,.2), rgba(255,255,255,0) 46%), var(--app-bg);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--app-fg) 70%, transparent), inset 0 1px 0 rgba(255,255,255,.35),
+              0 1px 0 color-mix(in srgb, var(--app-bg) 70%, #000), 0 6px 0 color-mix(in srgb, var(--app-bg) 55%, #000), 0 22px 36px rgba(0,0,0,.5);
+  transform: var(--tilt); animation: fxFloat 6.5s ease-in-out infinite alternate;
+}
+.app--ai .app__tile, .app--pr .app__tile { --tilt: perspective(600px) rotateX(14deg) rotateY(22deg); }
+.app--ai .app__tile { animation-delay: -1.6s; } .app--ae .app__tile { animation-delay: -3.2s; } .app--pr .app__tile { animation-delay: -4.8s; }
+.app__tile b { font-weight: var(--fw-semi); font-size: clamp(22px, 2.5vw, 34px); line-height: 1; letter-spacing: -0.02em; color: var(--app-fg); }
+.app__name { color: #fff; font-size: 10px; letter-spacing: .1em; white-space: nowrap; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.app--ps { --app-bg: #001E36; --app-fg: #31A8FF; }
+.app--ai { --app-bg: #330000; --app-fg: #FF9A00; }
+.app--ae { --app-bg: #00005B; --app-fg: #9999FF; }
+.app--pr { --app-bg: #2A0634; --app-fg: #EA77FF; }
+@keyframes fxFloat { from { translate: 0 -6px; } to { translate: 0 8px; } }
+/* 3D liquid-glass badges (js/modules/badges3d.js): one canvas across the full page width at the stage's height draws each badge
+   in a small square over its slot; the slot keeps the label and becomes the drag / hover handle; the flat tile hides */
+.about__3d { position: absolute; top: -18%; height: 136%; left: 0; width: 100vw; max-width: none; pointer-events: none; z-index: 3; }
+.about__apps.has-3d .app { z-index: 4; pointer-events: auto; }
+.about__apps.has-3d .app__tile { background: none; box-shadow: none; transform: none; animation: none; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.about__apps.has-3d .app__tile:active { cursor: grabbing; }
+.about__apps.has-3d .app__tile b { visibility: hidden; }
+
+/* out of view (before the section, or scrolled past it): stage and tiles wait off to the sides */
+.js .about__visual:not(.is-in) .about__stage { transform: translateX(-12vw) scale(.94); opacity: 0; }
+.js .about__visual:not(.is-in) .app--ps { transform: translate(-34vw, -4vh) rotate(-12deg); opacity: 0; }
+.js .about__visual:not(.is-in) .app--ae { transform: translate(-30vw, 6vh) rotate(-8deg); opacity: 0; }
+.js .about__visual:not(.is-in) .app--ai { transform: translate(40vw, -4vh) rotate(12deg); opacity: 0; }
+.js .about__visual:not(.is-in) .app--pr { transform: translate(44vw, 6vh) rotate(8deg); opacity: 0; }
+.about__visual:not(.is-in) .about__ring,
+.about__visual:not(.is-in) .about__mark img,
+.about__visual:not(.is-in) .about__glow,
+.about__visual:not(.is-in) .app__tile { animation-play-state: paused; }
+
+/* copy: brand title (ash top line, cream brand line), highlights, expandable list */
+.about__title { margin-bottom: clamp(18px, 2vw, 26px); color: #fff; }
+.about__title .light { color: var(--cream); }
+.about .lede { color: var(--soft); }
+.about__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: clamp(26px, 3vw, 38px) 0 0; }
+.about__stat { padding: 16px 16px 14px; border-radius: var(--r); border: 1px solid var(--line); background: rgba(255,255,255,.04); }
+.about__stat dt { color: var(--blue-hi); font-size: 10px; }
+.about__stat dd { margin: 10px 0 0; color: var(--cream); font-weight: var(--fw-bold); font-size: clamp(26px, 2.6vw, 38px); line-height: 1; letter-spacing: -0.035em; }
+.about__stat dd .light { font-weight: var(--fw-regular); font-size: .62em; letter-spacing: -0.01em; color: #fff; }
+.about__stat .about__status { font-size: clamp(17px, 1.5vw, 21px); line-height: 1.15; letter-spacing: -0.015em; font-weight: var(--fw-semi); }
+.about__stat .about__status .light { font-size: 1em; }
+.about__stat small { display: block; margin-top: 8px; color: var(--soft); font-size: 12px; line-height: 1.4; }
+.about__list { margin-top: clamp(26px, 3vw, 38px); border-top: 1px solid var(--line); }
+.acc { border-bottom: 1px solid var(--line); }
+.acc__btn { width: 100%; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto 30px; align-items: center; gap: 14px; padding: 20px 2px; text-align: left; }
+.acc__btn:focus-visible { outline: 2px solid var(--blue-hi); outline-offset: 2px; border-radius: var(--r-sm); }
+.acc__n { color: var(--accent); }
+.acc__t { color: #fff; font-weight: var(--fw-semi); font-size: clamp(22px, 2.3vw, 32px); line-height: 1.05; letter-spacing: -0.025em; transition: color .25s; }
+.acc__btn:hover .acc__t, .acc.is-open .acc__t { color: var(--cream); }
+.acc__s { color: var(--soft); }
+.acc__i { position: relative; width: 30px; height: 30px; border-radius: 10px; color: var(--fg); background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.22); transition: background .25s, color .25s; }
+.acc__i::before, .acc__i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.6px; margin: -.8px 0 0 -6px; border-radius: 2px; background: currentColor; transition: transform .4s var(--ease-out); }
+.acc__i::after { transform: rotate(90deg); }
+.acc.is-open .acc__i { background: var(--blue-hi); color: #fff; }
+.acc.is-open .acc__i::after { transform: rotate(0deg); }
+.acc__panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .5s var(--ease-out); }
+.acc.is-open .acc__panel { grid-template-rows: 1fr; }
+.acc__inner { overflow: hidden; min-height: 0; }
+.acc__body { padding: 0 2px 22px 48px; opacity: 0; transform: translateY(-6px); transition: opacity .3s, transform .45s var(--ease-out); }
+.acc.is-open .acc__body { opacity: 1; transform: none; transition-delay: .08s; }
+.acc__body p { color: var(--soft); max-width: 52ch; }
+.acc__link { display: inline-flex; gap: 8px; margin-top: 12px; padding: 4px 0; border-bottom: 1px solid currentColor; font-weight: var(--fw-semi); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--cream); transition: color .25s; }
+.acc__link:hover { color: var(--blue-hi); }
+
+/* ---------------- 03 MANIFESTO ---------------- */
 .manifesto__frame { padding: clamp(36px, 7vw, 110px) clamp(24px, 5vw, 80px); margin-bottom: clamp(48px, 6vw, 90px); }
 .manifesto__title { font-size: clamp(44px, 9.2vw, 156px); line-height: .92; }
 .manifesto__title .w { color: color-mix(in srgb, var(--fg) 18%, transparent); transition: color .35s; }
@@ -61,7 +174,7 @@
 .manifesto__list h3 { font-weight: var(--fw-semi); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.05; letter-spacing: -0.025em; margin-bottom: 8px; }
 .manifesto__list p { color: var(--muted); max-width: 44ch; }
 
-/* ---------------- 05 MOTION GRAPHICS (player is shared with 04) ---------------- */
+/* ---------------- 06 MOTION GRAPHICS (player is shared with 05) ---------------- */
 .reel__tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: clamp(28px, 4vw, 48px) 0 18px; }
 .reel__tabs .chip { height: 44px; padding: 0 20px; display: inline-flex; align-items: center; gap: 10px; }
 .reel__tabs .chip small { opacity: .6; font-size: 10px; font-weight: var(--fw-medium); }
@@ -137,7 +250,7 @@
 .card h4 { font-weight: var(--fw-semi); font-size: 22px; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 6px; }
 .card p { font-size: 13px; color: var(--muted); }
 
-/* ---------------- 03 GRAPHIC DESIGN — CAMPAIGNS ---------------- */
+/* ---------------- 04 GRAPHIC DESIGN — CAMPAIGNS ---------------- */
 .social__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: clamp(28px, 4vw, 56px); }
 .social__tools { display: flex; align-items: center; gap: 14px; }
 .social__zoom { display: flex; gap: 8px; }
@@ -164,7 +277,7 @@
 .posters.is-index .poster__n { top: 4px; left: 4px; padding: 3px 5px; font-size: 9px; }
 .social__foot { margin-top: 22px; color: var(--muted); }
 
-/* ---------------- 04 VIDEO EDITING ----------------
+/* ---------------- 05 VIDEO EDITING ----------------
    Desktop: the player on the left (sized by height, so vertical 9:16 edits stay whole on screen), title + list on the right.
    Phones / tablets: title → player → list. */
 .edit { background: radial-gradient(60% 55% at 28% 55%, color-mix(in srgb, var(--blue) 38%, var(--navy-deep)), var(--navy-deep) 72%); }
@@ -202,7 +315,7 @@
 .edit__item:hover .edit__go, .edit__item.is-active .edit__go { background: var(--blue-hi); }
 .edit__item:active .edit__go { transform: scale(.92); }
 
-/* ---------------- 06 CONTACT ---------------- */
+/* ---------------- 07 CONTACT ---------------- */
 .contact { padding-bottom: 36px; }
 .contact .eyebrow { color: rgba(255,255,255,.78); }
 .contact__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); margin: clamp(40px, 6vw, 80px) 0; align-items: start; }
@@ -248,7 +361,8 @@
   .cards { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 900px) {
-  .manifesto__cols, .contact__grid { grid-template-columns: 1fr; }
+  .manifesto__cols, .contact__grid, .about__grid { grid-template-columns: 1fr; }
+  .about__visual { --stage: min(100%, 440px); }
   .edit__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "head" "stage" "list"; }
   .edit__stage .player { width: min(100%, calc(min(72svh, 680px) * var(--arw, .5625))); }
   .hero__foot { flex-direction: column; align-items: flex-start; }
@@ -273,10 +387,19 @@
   .player__btn { width: 36px; height: 36px; border-radius: 11px; }
   .player__btn svg { width: 18px; height: 18px; }
   .edit__item { grid-template-columns: 56px minmax(0, 1fr) 36px; gap: 12px; }
+  .about__stats { grid-template-columns: 1fr 1fr; }
+  .about__stat--wide { grid-column: 1 / -1; }
+  .acc__s { display: none; }
+  .acc__btn { grid-template-columns: 28px minmax(0, 1fr) 30px; gap: 12px; }
+  .acc__body { padding-left: 40px; }
+  .app { width: 52px; gap: 6px; }
+  .app--ps, .app--ae { left: -1%; } .app--ai, .app--pr { right: -1%; }
+  .app--ps, .app--ai { top: -5%; } .app--ae, .app--pr { bottom: -5%; }
+  .app__name { font-size: 8.5px; letter-spacing: .08em; }
   .edit__go { width: 36px; height: 36px; border-radius: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero__ring, .hero__scroll-line::after, .dot { animation: none; }
+  .hero__ring, .hero__scroll-line::after, .dot, .about__ring, .about__mark img, .about__glow, .app__tile { animation: none; }
 }
 /* touch devices: live blur over a playing video is expensive on phone GPUs — use a solid tint instead */
 @media (hover: none), (pointer: coarse) {

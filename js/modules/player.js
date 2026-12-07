@@ -1,4 +1,4 @@
-/* Shared video player — used by 04 Video Editing (editing.js) and 05 Motion Graphics (reel.js).
+/* Shared video player — used by 05 Video Editing (editing.js) and 06 Motion Graphics (reel.js).
    Markup: a `.player` element whose parts carry data-p="video|big|label|play|mute|full|scrub|buf|fill|knob|marks|dur|state".
    Sound is ON by default (falls back to muted only if the browser blocks audible playback); controls are SVG icon buttons;
    a player pauses when scrolled away / tab hidden, and starting one player pauses every other one on the page. */

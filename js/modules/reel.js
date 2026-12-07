@@ -1,4 +1,4 @@
-/* 05 — Motion Graphics: player (js/modules/player.js) + one tab per piece (VIDEOS in config.js) + frame breakdown cards */
+/* 06 — Motion Graphics: player (js/modules/player.js) + one tab per piece (VIDEOS in config.js) + frame breakdown cards */
 import { VIDEOS } from '../config.js';
 import { $, fmtTime } from './util.js';
 import { createPlayer } from './player.js';

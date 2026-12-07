@@ -45,6 +45,7 @@
     <img src="_derived/logo/full-cream.svg" alt="Mentract Creatives" width="154" height="30">
   </a>
   <nav class="nav__links" aria-label="Primary">
+    <a href="#about">About</a>
     <a href="#social">Design</a>
     <a href="#editing">Editing</a>
     <a href="#motion">Motion</a>
@@ -67,7 +68,7 @@
   <div class="hero__ui">
     <div class="hero__top">
       <p class="eyebrow reveal"><b>01</b> / MENTRACT CREATIVES — VISUAL &amp; MOTION STUDIO</p>
-      <a class="hero__badge reveal" href="#manifesto" aria-label="Mentract Creatives mark">
+      <a class="hero__badge reveal" href="#about" aria-label="Mentract Creatives mark">
         <svg viewBox="0 0 160 160" class="hero__ring" aria-hidden="true">
           <defs><path id="ringPath" d="M80,80 m-64,0 a64,64 0 1,1 128,0 a64,64 0 1,1 -128,0"/></defs>
           <text><textPath href="#ringPath" startOffset="0" textLength="398" lengthAdjust="spacing">MENTRACT CREATIVES • VISUAL &amp; MOTION STUDIO • </textPath></text>
@@ -83,17 +84,94 @@
     <div class="hero__foot">
       <p class="lede reveal" style="--d:3">Graphic design, motion graphics and video editing — built with rhythm, tuned for attention.</p>
       <div class="hero__cue reveal" style="--d:4">
-        <a href="#manifesto" class="hero__scroll"><span class="hero__scroll-line"></span>Scroll</a>
+        <a href="#about" class="hero__scroll"><span class="hero__scroll-line"></span>Scroll</a>
         <p class="mono hero__hint"><i class="dot"></i> Drag to spin · dots react to your cursor</p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ============ 02 MANIFESTO ============ -->
-<section class="section manifesto" id="manifesto" data-tone="navy" data-index="02" aria-labelledby="manifestoTitle">
+<!-- ============ 02 ABOUT ME (js/modules/about.js: side motion + expandable list) ============ -->
+<section class="section about" id="about" data-tone="navy" data-index="02" aria-labelledby="aboutTitle">
   <div class="section__inner">
-    <p class="eyebrow reveal"><b>02</b> / CREATIVE MANIFESTO</p>
+    <p class="eyebrow reveal"><b>02</b> / ABOUT ME</p>
+
+    <div class="about__grid">
+      <div class="about__visual">
+        <div class="about__stage">
+          <div class="about__disc" aria-hidden="true"></div>
+          <svg class="about__ring" viewBox="0 0 200 200" aria-hidden="true">
+            <defs><path id="aboutRingPath" d="M100,100 m-91,0 a91,91 0 1,1 182,0 a91,91 0 1,1 -182,0"/></defs>
+            <text><textPath href="#aboutRingPath" startOffset="0" textLength="566" lengthAdjust="spacing">MENTRACT CREATIVES • GRAPHIC DESIGN • VIDEO EDITING • MOTION GRAPHICS • </textPath></text>
+          </svg>
+          <figure class="about__fig">
+            <img src="about%20me/me.png" alt="Mentract Creatives — studio portrait" width="1236" height="1100" loading="lazy" decoding="async">
+            <span class="about__mark" aria-hidden="true"><i class="about__glow"></i><img src="_derived/logo/mark-white.svg" alt="" width="360" height="360"></span>
+          </figure>
+        </div>
+        <!-- software, in order: 1 Photoshop · 2 Illustrator · 3 After Effects · 4 Premiere Pro. Each <li> is the slot (and drag / hover handle)
+             of one 3D liquid-glass badge drawn by js/modules/badges3d.js on the canvas below; without WebGL the flat CSS tiles show
+             instead. The slots slide in from the sides as the section arrives and back out as it leaves, and the badges follow them. -->
+        <canvas class="about__3d" aria-hidden="true"></canvas>
+        <ul class="about__apps" aria-label="Software">
+          <li class="app app--ps" data-cursor="Drag"><span class="app__tile" aria-hidden="true"><b>Ps</b></span><span class="app__name mono">Photoshop</span></li>
+          <li class="app app--ai" data-cursor="Drag"><span class="app__tile" aria-hidden="true"><b>Ai</b></span><span class="app__name mono">Illustrator</span></li>
+          <li class="app app--ae" data-cursor="Drag"><span class="app__tile" aria-hidden="true"><b>Ae</b></span><span class="app__name mono">After Effects</span></li>
+          <li class="app app--pr" data-cursor="Drag"><span class="app__tile" aria-hidden="true"><b>Pr</b></span><span class="app__name mono">Premiere Pro</span></li>
+        </ul>
+      </div>
+
+      <div class="about__copy">
+        <h2 class="display display--md about__title" id="aboutTitle">
+          <span class="line-mask"><span>Mentract</span></span>
+          <span class="line-mask" style="--d:1"><span><span class="light">Creatives.</span></span></span>
+        </h2>
+        <p class="lede reveal">The studio behind the Mentract mark — designing, editing and animating for brands, events and promotions since June&nbsp;2024. A full-time office role by day, active freelance alongside it, and the same craft on every file.</p>
+
+        <dl class="about__stats reveal" style="--d:1">
+          <div class="about__stat"><dt class="mono">Experience</dt><dd>2.5+ <span class="light">Years</span></dd><small>Since June 2024</small></div>
+          <div class="about__stat"><dt class="mono">Projects</dt><dd>1,000+</dd><small>Handled end to end</small></div>
+          <div class="about__stat about__stat--wide"><dt class="mono">Status</dt><dd class="about__status">Office Job <span class="light">+</span> Active Freelance</dd><small>Taking freelance work now</small></div>
+        </dl>
+
+        <div class="about__list reveal" style="--d:2" id="aboutList">
+          <div class="acc is-open">
+            <h3><button class="acc__btn" type="button" id="accBtn1" aria-expanded="true" aria-controls="accPanel1">
+              <span class="mono acc__n">01</span><span class="acc__t">Design</span><span class="mono acc__s">Graphic Design</span><i class="acc__i" aria-hidden="true"></i>
+            </button></h3>
+            <div class="acc__panel" id="accPanel1" role="region" aria-labelledby="accBtn1"><div class="acc__inner"><div class="acc__body">
+              <p>Social creatives, event branding, and promotional &amp; print layouts — campaign-ready files, sized for every placement.</p>
+              <a class="acc__link" href="#social">See the campaigns <span aria-hidden="true">→</span></a>
+            </div></div></div>
+          </div>
+          <div class="acc">
+            <h3><button class="acc__btn" type="button" id="accBtn2" aria-expanded="false" aria-controls="accPanel2">
+              <span class="mono acc__n">02</span><span class="acc__t">Video Editing</span><span class="mono acc__s">Cuts &amp; reels</span><i class="acc__i" aria-hidden="true"></i>
+            </button></h3>
+            <div class="acc__panel" id="accPanel2" role="region" aria-labelledby="accBtn2"><div class="acc__inner"><div class="acc__body">
+              <p>Cuts, pacing, reels and edits — raw footage shaped into tight stories with beat-synced cuts, captions, sound and colour.</p>
+              <a class="acc__link" href="#editing">See the edits <span aria-hidden="true">→</span></a>
+            </div></div></div>
+          </div>
+          <div class="acc">
+            <h3><button class="acc__btn" type="button" id="accBtn3" aria-expanded="false" aria-controls="accPanel3">
+              <span class="mono acc__n">03</span><span class="acc__t">Motion Graphics</span><span class="mono acc__s">Motion &amp; type</span><i class="acc__i" aria-hidden="true"></i>
+            </button></h3>
+            <div class="acc__panel" id="accPanel3" role="region" aria-labelledby="accBtn3"><div class="acc__inner"><div class="acc__body">
+              <p>Kinetic typography, motion reels and studio animation — brand marks, intros and product stories that move with rhythm.</p>
+              <a class="acc__link" href="#motion">See the motion work <span aria-hidden="true">→</span></a>
+            </div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 MANIFESTO ============ -->
+<section class="section manifesto" id="manifesto" data-tone="navy" data-index="03" aria-labelledby="manifestoTitle">
+  <div class="section__inner">
+    <p class="eyebrow reveal"><b>03</b> / CREATIVE MANIFESTO</p>
 
     <div class="manifesto__frame hud hud--lg" id="manifestoFrame">
       <i class="hud__c1"></i><i class="hud__c2"></i>
@@ -120,10 +198,10 @@
   </div>
 </section>
 
-<!-- ============ 03 GRAPHIC DESIGN — CAMPAIGNS ============ -->
-<section class="section social" id="social" data-tone="paper" data-index="03" aria-labelledby="socialTitle">
+<!-- ============ 04 GRAPHIC DESIGN — CAMPAIGNS ============ -->
+<section class="section social" id="social" data-tone="paper" data-index="04" aria-labelledby="socialTitle">
   <div class="section__inner">
-    <p class="eyebrow reveal"><b>03</b> / GRAPHIC DESIGN — SOCIAL &amp; CAMPAIGNS</p>
+    <p class="eyebrow reveal"><b>04</b> / GRAPHIC DESIGN — SOCIAL &amp; CAMPAIGNS</p>
     <div class="social__head">
       <h2 class="display" id="socialTitle">
         <span class="line-mask"><span>Campaigns</span></span>
@@ -143,10 +221,10 @@
   </div>
 </section>
 
-<!-- ============ 04 VIDEO EDITING (edits listed in js/config.js → EDITS) ============ -->
-<section class="section edit" id="editing" data-tone="navy" data-index="04" aria-labelledby="editTitle">
+<!-- ============ 05 VIDEO EDITING (edits listed in js/config.js → EDITS) ============ -->
+<section class="section edit" id="editing" data-tone="navy" data-index="05" aria-labelledby="editTitle">
   <div class="section__inner">
-    <p class="eyebrow reveal"><b>04</b> / VIDEO EDITING</p>
+    <p class="eyebrow reveal"><b>05</b> / VIDEO EDITING</p>
 
     <div class="edit__grid">
       <div class="edit__head">
@@ -189,10 +267,10 @@
   </div>
 </section>
 
-<!-- ============ 05 MOTION GRAPHICS (pieces listed in js/config.js → VIDEOS) ============ -->
-<section class="section reel" id="motion" data-tone="ink" data-index="05" aria-labelledby="motionTitle">
+<!-- ============ 06 MOTION GRAPHICS (pieces listed in js/config.js → VIDEOS) ============ -->
+<section class="section reel" id="motion" data-tone="ink" data-index="06" aria-labelledby="motionTitle">
   <div class="section__inner">
-    <p class="eyebrow reveal"><b>05</b> / MOTION GRAPHICS</p>
+    <p class="eyebrow reveal"><b>06</b> / MOTION GRAPHICS</p>
     <h2 class="display" id="motionTitle">
       <span class="line-mask"><span>Frame</span></span>
       <span class="line-mask" style="--d:1"><span>by <span class="light">frame.</span></span></span>
@@ -224,10 +302,10 @@
   </div>
 </section>
 
-<!-- ============ 06 CONTACT ============ -->
-<section class="section contact" id="contact" data-tone="blue" data-index="06" aria-labelledby="contactTitle">
+<!-- ============ 07 CONTACT ============ -->
+<section class="section contact" id="contact" data-tone="blue" data-index="07" aria-labelledby="contactTitle">
   <div class="section__inner">
-    <p class="eyebrow reveal"><b>06</b> / START A PROJECT</p>
+    <p class="eyebrow reveal"><b>07</b> / START A PROJECT</p>
     <h2 class="display display--md" id="contactTitle">
       <span class="line-mask"><span>Let’s build</span></span>
       <span class="line-mask" style="--d:1"><span>something</span></span>

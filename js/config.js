@@ -25,7 +25,7 @@ export const LOGOS = {
   favicon: asset('Logo/Fevicon.svg'),
 };
 
-/* ---------------- Motion graphics (05) — one tab per piece ---------------- */
+/* ---------------- Motion graphics (06) — one tab per piece ---------------- */
 export const VIDEOS = [
   {
     id: 'claude',
@@ -59,7 +59,7 @@ export const VIDEOS = [
   },
 ];
 
-/* ---------------- Video editing (04) ----------------
+/* ---------------- Video editing (05) ----------------
    One entry per edit, shown in order in the Video Editing list. To add one:
      1. put the file in "Video Editing/" (keep it web-sized — under 25 MB if you upload through github.com)
      2. copy an entry below and change `src` to the file name, matching its exact upper/lower case (Vercel is case-sensitive)
@@ -77,7 +77,7 @@ export const EDITS = [
   },
 ];
 
-/* ---------------- Graphic design: social / campaign posters (03, Design Graphics 1–9) ---------------- */
+/* ---------------- Graphic design: social / campaign posters (04, Design Graphics 1–9) ---------------- */
 const POSTER_META = [
   { title: 'Invisible',            tag: 'Awareness' },
   { title: 'Built From Zero',      tag: 'Brand build' },

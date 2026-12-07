@@ -1,4 +1,4 @@
-/* 04 — Video Editing: a portrait-friendly player (js/modules/player.js) + the list of edits from EDITS in config.js.
+/* 05 — Video Editing: a portrait-friendly player (js/modules/player.js) + the list of edits from EDITS in config.js.
    To add an edit, drop the file into "Video Editing/" and add one entry to EDITS — the list, count and player follow. */
 import { EDITS } from '../config.js';
 import { $, fmtTime } from './util.js';
