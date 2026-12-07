@@ -1,12 +1,12 @@
-/* 05 — Poster wall (Design Graphics 1–9) with density zoom, hover tilt and lightbox */
+/* 03 — Graphic Design poster wall (Design Graphics 1–9): one balanced grid for every screen, hover tilt and lightbox */
 import { POSTERS } from '../config.js';
 import { $, prefersReducedMotion } from './util.js';
 import { openLightbox } from './lightbox.js';
 
 export function initPosterWall() {
-  const grid = $('#posterGrid'), zoom = $('#posterZoom');
+  const grid = $('#posterGrid');
   grid.innerHTML = POSTERS.map((p, i) => `
-    <button class="poster reveal" style="--d:${i % 5}" data-i="${i}" aria-label="Open ${p.title}">
+    <button class="poster reveal" style="--d:${i % 3}" data-i="${i}" aria-label="Open ${p.title}">
       <span class="poster__n mono">${String(p.n).padStart(2, '0')}</span>
       <img src="${p.thumb}" alt="${p.title} — campaign poster" loading="lazy" decoding="async" width="640" height="800">
       <span class="poster__cap"><b>${p.title}</b><span class="mono">${p.tag}</span></span>
@@ -15,13 +15,6 @@ export function initPosterWall() {
   grid.addEventListener('click', (e) => {
     const b = e.target.closest('.poster'); if (!b) return;
     openLightbox(POSTERS.map((p) => ({ ...p, kind: 'image' })), +b.dataset.i);
-  });
-
-  zoom.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-cols]'); if (!b) return;
-    grid.style.setProperty('--cols', b.dataset.cols);
-    grid.classList.toggle('is-index', b.dataset.cols === '9');
-    [...zoom.children].forEach((c) => c.setAttribute('aria-pressed', c === b));
   });
 
   // subtle 3D tilt on hover (fine pointers only)

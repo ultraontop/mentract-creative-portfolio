@@ -231,11 +231,8 @@
 
 /* ---------------- 03 GRAPHIC DESIGN — CAMPAIGNS ---------------- */
 .social__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: clamp(28px, 4vw, 56px); }
-.social__tools { display: flex; align-items: center; gap: 14px; }
-.social__zoom { display: flex; gap: 8px; }
-.posters { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 14px; transition: gap .5s var(--ease-out); }
-.posters.is-index { gap: 6px; }
-.posters.is-index .poster { border-radius: 8px; }
+/* one view for every screen: a balanced 3 × 3 wall (9 posters) on desktop and tablet, 2 columns on phones */
+.posters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
 .poster { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--paper-2); border: 1px solid var(--hair); border-radius: var(--r-sm); isolation: isolate; transition: transform .7s var(--ease-out), opacity .4s; transform-style: preserve-3d; }
 .poster:hover { will-change: transform; }
 .poster img { width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--ease-out); }
@@ -252,8 +249,6 @@
 .poster__cap b { font-weight: var(--fw-semi); font-size: clamp(14px, 1.4vw, 18px); line-height: 1.1; letter-spacing: -0.015em; }
 .poster__cap span { color: var(--cream); }
 .poster__n { position: absolute; top: 10px; left: 10px; z-index: 2; background: var(--navy-deep); color: var(--paper); padding: 5px 7px; border-radius: var(--r-xs); }
-.posters.is-index .poster__cap { display: none; }
-.posters.is-index .poster__n { top: 4px; left: 4px; padding: 3px 5px; font-size: 9px; }
 .social__foot { margin-top: 22px; color: var(--muted); }
 
 /* ---------------- 04 VIDEO EDITING ----------------
@@ -348,12 +343,11 @@
   .hero__cue { align-items: flex-start; }
   .hero__badge { width: 96px; height: 96px; }
   .hero__badge img { width: 48px; height: 48px; }
-  .posters[style*='--cols:5'] { --cols: 3 !important; }
-  .posters[style*='--cols:3'] { --cols: 2 !important; }
-  .posters[style*='--cols:9'] { --cols: 5 !important; }
 }
 @media (max-width: 600px) {
   .cards { grid-template-columns: 1fr; }
+  .posters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .posters .poster:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }   /* the 9th poster sits centred */
   .hero__title { font-size: clamp(38px, 13.6vw, 140px); }   /* room to spare in any phone font, so PORTFOLIO is never cut */
   .hero__center-flat { top: 47%; width: 64vw; }
   .hero__top { flex-direction: column-reverse; align-items: flex-end; gap: 10px; }

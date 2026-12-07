@@ -42,9 +42,11 @@
 <!-- ============ Global chrome ============ -->
 <header class="nav" id="nav">
   <a class="nav__brand" href="./" aria-label="Mentract Creatives — reload from the start">
-    <img src="_derived/logo/mentract-creatives-white.svg" alt="Mentract Creatives" width="160" height="36">
+    <img class="nav__mark" src="_derived/logo/mark-white.svg" alt="" width="38" height="38">
+    <img class="nav__word" src="_derived/logo/mentract-creatives-word-white.svg" alt="Mentract Creatives" width="115" height="36">
   </a>
   <nav class="nav__links" aria-label="Primary">
+    <span class="nav__pill" aria-hidden="true"></span>
     <a href="#about">About</a>
     <a href="#social">Design</a>
     <a href="#editing">Editing</a>
@@ -177,16 +179,8 @@
         <span class="line-mask"><span>Campaigns</span></span>
         <span class="line-mask" style="--d:1"><span>that <em class="accent" style="font-style:normal">hit hard.</em></span></span>
       </h2>
-      <div class="social__tools reveal">
-        <span class="mono">Zoom</span>
-        <div class="social__zoom" id="posterZoom" role="group" aria-label="Grid density">
-          <button class="chip" data-cols="3" aria-pressed="false">Large</button>
-          <button class="chip" data-cols="5" aria-pressed="true">Wall</button>
-          <button class="chip" data-cols="9" aria-pressed="false">Index</button>
-        </div>
-      </div>
     </div>
-    <div class="posters" id="posterGrid" style="--cols:5"></div>
+    <div class="posters" id="posterGrid"></div>
     <p class="mono social__foot"><span id="posterCount">09</span> posters · 1200×1500 · click to inspect the full file</p>
   </div>
 </section>
@@ -200,7 +194,7 @@
       <div class="edit__head">
         <h2 class="display display--md" id="editTitle">
           <span class="line-mask"><span>Cut to</span></span>
-          <span class="line-mask" style="--d:1"><span>the <span class="light">beat.</span></span></span>
+          <span class="line-mask" style="--d:1"><span>the <span class="light accent">beat.</span></span></span>
         </h2>
         <p class="lede reveal">Raw footage in, scroll-stopping story out — pacing, sound, captions and colour, edited for reels, events and promotion.</p>
         <ul class="edit__skills mono reveal" aria-label="Editing craft">
@@ -242,7 +236,7 @@
     <p class="eyebrow reveal"><b>05</b> / MOTION GRAPHICS</p>
     <h2 class="display" id="motionTitle">
       <span class="line-mask"><span>Frame</span></span>
-      <span class="line-mask" style="--d:1"><span>by <span class="light">frame.</span></span></span>
+      <span class="line-mask" style="--d:1"><span>by <span class="light accent">frame.</span></span></span>
     </h2>
 
     <div class="reel__tabs" id="reelTabs" role="tablist" aria-label="Choose a motion graphics piece"></div>
@@ -278,7 +272,7 @@
     <h2 class="display display--md" id="contactTitle">
       <span class="line-mask"><span>Let’s build</span></span>
       <span class="line-mask" style="--d:1"><span>something</span></span>
-      <span class="line-mask" style="--d:2"><span><span class="light">unforgettable.</span></span></span>
+      <span class="line-mask" style="--d:2"><span><span class="light accent">unforgettable.</span></span></span>
     </h2>
 
     <div class="contact__grid">

@@ -15,22 +15,39 @@
   border: 1px solid rgba(244, 224, 193, .18); border-radius: var(--r);
   box-shadow: 0 10px 30px rgba(10, 24, 59, .18);
 }
-.nav__brand { display: flex; align-items: center; }
-.nav__brand img { height: 36px; width: auto; display: block; }   /* favicon + MENTRACT / CREATIVES lockup (Nativera, outlined) */
-.nav__links { display: flex; gap: 26px; justify-content: center; }
+/* brand: the favicon (turns with scroll — js initBrandSpin, transform only) + the MENTRACT / CREATIVES wordmark (Nativera, outlined) */
+.nav__brand { display: flex; align-items: center; gap: 7px; }
+.nav__mark { width: 38px; height: 38px; margin: -1px; display: block; transform-origin: 50% 50%; will-change: transform; }
+.nav__word { height: 36px; width: auto; display: block; }
+/* links: a little more air, and one liquid-glass pill that glides to the hovered / current item (js initNavPill) */
+.nav__links { position: relative; display: flex; gap: 8px; justify-content: center; align-items: center; }
 .nav__links a {
+  position: relative; z-index: 1; padding: 10px 15px; border-radius: 999px;
   font-weight: var(--fw-medium); font-size: 11px; line-height: 1; letter-spacing: .14em; text-transform: uppercase;
-  opacity: .66; transition: opacity .25s, color .25s; padding: 6px 0;
+  opacity: .66; transition: opacity .3s, color .3s;
 }
-.nav__links a:hover, .nav__links a.is-current { opacity: 1; color: var(--blue-hi); }
+.nav__links a:hover, .nav__links a.is-current, .nav__links a.is-pill { opacity: 1; color: #fff; }
+.nav__links a:focus-visible { outline: 2px solid var(--blue-hi); outline-offset: 2px; }
+.nav__pill {
+  position: absolute; left: 0; top: 50%; height: 32px; width: var(--w, 0px); border-radius: 999px; pointer-events: none;
+  transform: translate(var(--x, 0px), -50%); opacity: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,.2), rgba(255,255,255,.06) 55%, rgba(62,139,255,.12));
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.42), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.08), 0 6px 16px rgba(0,0,0,.22);
+  -webkit-backdrop-filter: blur(10px) saturate(1.6); backdrop-filter: blur(10px) saturate(1.6);
+  transition: transform .5s var(--ease-out), width .5s var(--ease-out), opacity .3s ease;
+}
+.nav__pill.is-on { opacity: 1; }
+.nav__pill.no-anim { transition: opacity .3s ease; }
 .nav__idx { font-weight: var(--fw-medium); font-size: 11px; line-height: 1; letter-spacing: .12em; opacity: .75; font-variant-numeric: tabular-nums; min-width: 2ch; }
 .nav__idx b { color: var(--blue-hi); font-weight: var(--fw-semi); }
 .nav__cta {
   font-weight: var(--fw-semi); font-size: 11px; line-height: 1; letter-spacing: .12em; text-transform: uppercase;
-  padding: 14px 18px; background: var(--cream); color: var(--ink); border-radius: var(--r-sm);
+  padding: 14px 18px; background: #fff; color: var(--navy-deep); border-radius: var(--r-sm);
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 6px 18px rgba(0,0,0,.22);
   transition: background .3s, color .3s, transform .4s var(--ease-out);
 }
-.nav__cta:hover { background: var(--blue-hi); color: var(--ink); transform: translateY(-1px); }
+.nav__cta span { color: var(--blue); }
+.nav__cta:hover { background: var(--cream); color: var(--navy-deep); transform: translateY(-1px); }
 
 /* ---------- Progress rail ---------- */
 .progress { position: fixed; z-index: 60; left: 0; top: 0; width: 100%; height: 3px; pointer-events: none; }
@@ -101,7 +118,9 @@ body.is-locked { overflow: hidden; }
 }
 @media (max-width: 520px) {
   .nav__idx { display: none; }
-  .nav__brand img { height: 24px; }
+  .nav__brand { gap: 5px; }
+  .nav__mark { width: 26px; height: 26px; }
+  .nav__word { height: 24px; }
   .nav__cta { padding: 12px 12px; }
 }
 

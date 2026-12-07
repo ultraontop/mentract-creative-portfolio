@@ -2,7 +2,7 @@
    Each section is its own module; heavy ones (WebGL, video) are loaded lazily as they approach the viewport. */
 import { LOGOS } from './config.js';
 import { $, watchVisible, onIntroReveal } from './modules/util.js';
-import { initSmoothScroll, initAnchors, initScrollState, initReveal, initCursor, initBrandReset } from './modules/chrome.js';
+import { initSmoothScroll, initAnchors, initScrollState, initReveal, initCursor, initBrandReset, initNavPill, initBrandSpin } from './modules/chrome.js';
 import { initLightbox } from './modules/lightbox.js';
 import { initAbout } from './modules/about.js';
 import { initPosterWall } from './modules/posters.js';
@@ -18,6 +18,8 @@ const scroller = initSmoothScroll();
 window.__scroller = scroller;
 safe('anchors', () => initAnchors(scroller));
 safe('brand-reset', initBrandReset);
+safe('nav-pill', initNavPill);          // before scroll-state, so it hears the first "current section" event
+safe('brand-spin', initBrandSpin);
 safe('scroll-state', initScrollState);
 safe('cursor', initCursor);
 safe('lightbox', initLightbox);

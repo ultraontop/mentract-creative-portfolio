@@ -138,7 +138,8 @@ async function run() {
 
       // dots
       const fade = (1 - ease.smooth(clamp01(u / 0.38))) * (1 - fadeOut);
-      for (const pass of PASSES) {
+      // once the dots have faded out (the window is opening) there is nothing to draw: skip the whole loop
+      if (fade > 0.004) for (const pass of PASSES) {
         ctx.beginPath();
         for (const d of dots) {
           if (d.blue !== pass) continue;
@@ -161,6 +162,7 @@ async function run() {
           const idle = !ready ? 0.25 * Math.sin(raw * 0.006 + d.d * 0.05) : 0;            // the mesh breathes while it waits
           const rad = d.r * (on + pop + idle) * (1 + (grow - 1) * 0.08);
           if (rad <= 0.05) continue;
+          if (x < -rad || y < -rad || x > W + rad || y > H + rad) continue;   // off screen (the mark is zooming past the edges)
           ctx.moveTo(x + rad, y); ctx.arc(x, y, rad, 0, 6.2832);
         }
         ctx.globalAlpha = (pass ? 0.95 : 0.85) * fade;

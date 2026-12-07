@@ -94,7 +94,9 @@ export function initScrollState() {
     const current = sections[k], n = current.dataset.index;
     if (n !== lastIdx) {
       lastIdx = n; idx.textContent = n;
-      links.forEach((a) => a.classList.toggle('is-current', a.getAttribute('href') === `#${current.id}`));
+      let cur = null;
+      links.forEach((a) => { const on = a.getAttribute('href') === `#${current.id}`; a.classList.toggle('is-current', on); if (on) cur = a; });
+      dispatchEvent(new CustomEvent('nav:current', { detail: cur }));   // the glass pill follows (initNavPill)
     }
   };
   const req = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
@@ -103,6 +105,71 @@ export function initScrollState() {
   if ('ResizeObserver' in window) new ResizeObserver(() => { measure(); req(); }).observe(document.body);
   measure(); update();
 }
+/* ---------------- Nav: one liquid-glass pill that glides between links ----------------
+   It sits on the hovered / focused link, and otherwise on the link of the section in view (none on the hero).
+   Only its transform and width change (one small element), so moving it is cheap. */
+export function initNavPill() {
+  const wrap = $('.nav__links'), pill = $('.nav__pill');
+  if (!wrap || !pill) return;
+  const links = $$('a', wrap);
+  let current = null, shown = null;
+  const place = (a, instant = false) => {
+    if (shown) shown.classList.remove('is-pill');
+    shown = a;
+    if (!a) { pill.classList.remove('is-on'); return; }
+    a.classList.add('is-pill');
+    if (instant || !pill.classList.contains('is-on')) {   // appearing: jump into place, then fade in (no slide from 0)
+      pill.classList.add('no-anim');
+      pill.style.setProperty('--x', `${a.offsetLeft}px`); pill.style.setProperty('--w', `${a.offsetWidth}px`);
+      void pill.offsetWidth; pill.classList.remove('no-anim');
+    } else {
+      pill.style.setProperty('--x', `${a.offsetLeft}px`); pill.style.setProperty('--w', `${a.offsetWidth}px`);
+    }
+    pill.classList.add('is-on');
+  };
+  links.forEach((a) => {
+    a.addEventListener('pointerenter', () => place(a));
+    a.addEventListener('focus', () => place(a));
+    a.addEventListener('blur', () => place(current));
+  });
+  wrap.addEventListener('pointerleave', () => place(current));
+  addEventListener('nav:current', (e) => { current = e.detail; if (!wrap.matches(':hover')) place(current); });
+  const refit = () => { if (shown) place(shown, true); };
+  addEventListener('resize', refit, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit);
+}
+
+/* ---------------- Nav: the favicon turns with the scroll ----------------
+   One full 360° turn per screen-height of scroll, eased so small scroll steps scrub it gently. When scrolling stops it
+   finishes the turn it is in (forward when going down, back when going up) and comes to rest exactly upright. A big jump
+   (e.g. straight to the bottom) never makes it spin for long: it catches up at most one turn. transform: rotate() only, and
+   the animation loop stops as soon as it has settled, so an idle page costs nothing. */
+export function initBrandSpin() {
+  const mark = $('.nav__mark');
+  if (!mark || prefersReducedMotion()) return;
+  let cur = 0, target = 0, raf = 0, last = 0, idle = 0, lastY = scrollY, dir = 1;
+  if (/[?&]debug\b/.test(location.search)) window.__spin = () => ({ cur: +cur.toFixed(2), target: +target.toFixed(2), running: !!raf });
+  const turn = () => Math.max(400, innerHeight);
+  const frame = (now) => {
+    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    if (target - cur > 360) cur = target - 360; else if (cur - target > 360) cur = target + 360;
+    cur += (target - cur) * (1 - Math.exp(-dt * 9));
+    if (Math.abs(target - cur) < 0.05) { cur = target; raf = 0; } else raf = requestAnimationFrame(frame);
+    mark.style.transform = cur % 360 === 0 ? '' : `rotate(${cur.toFixed(2)}deg)`;
+  };
+  const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  // rotation follows each scroll step (not the absolute position), so after it settles upright the next scroll carries on
+  // from there instead of spinning back
+  const settle = () => { target = (dir > 0 ? Math.ceil(target / 360 - 1e-6) : Math.floor(target / 360 + 1e-6)) * 360; wake(); };
+  addEventListener('scroll', () => {
+    const y = scrollY, dy = y - lastY; lastY = y;
+    if (!dy) return;
+    dir = dy > 0 ? 1 : -1;
+    target += (dy / turn()) * 360; wake();
+    clearTimeout(idle); idle = setTimeout(settle, 170);
+  }, { passive: true });
+}
+
 /* ---------------- Reveal on scroll ---------------- */
 export function initReveal() {
   const els = $$('.reveal, .line-mask');
