@@ -95,10 +95,10 @@ export async function initMark(hero, canvas) {
       const g = new THREE.ExtrudeGeometry(shape, {
         depth: DEPTH, curveSegments: 10, bevelEnabled: true, bevelThickness: BEVEL, bevelSize: 0.9, bevelSegments: 1,
       });
-      g.translate(0, 0, -DEPTH / 2);
+      g.translate(0, 0, -DEPTH / 2);             // centred on z = 0, so the whole mark pivots about its own middle
       const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial());
-      const i = blades.children.length;
-      m.position.z = (i % 2 ? 1 : -1) * 3 + ((i >> 1) % 4) * 0.8;   // each blade rests at its own depth: layered, not flat
+      // every piece (each blade's straight bar AND its curved hook) sits on the same plane with the same depth, so the front
+      // and back faces of all blades line up exactly and nothing steps or juts out when the mark is seen from the side
       blades.add(m); shapes.push({ shape, m });
     });
   });
@@ -216,6 +216,9 @@ export async function initMark(hero, canvas) {
   }, { passive: true });
 
   const st = { tiltX: 0, tiltY: 0, ang: 0, hover: 0, ptrX: 9, ptrY: 9 };
+  // test hook: ?debug → window.__mark.pose(yaw, pitch) holds the mark at an exact angle (radians); .play() resumes
+  let pose = null;
+  if (/[?&]debug\b/.test(location.search)) window.__mark = { pose: (y, x = 0) => { pose = { y, x }; }, play: () => { pose = null; } };
   // the hero's dots gather as the entrance's favicon window opens; with no entrance, just after load
   let startAt = Infinity;
   onIntroReveal(() => { startAt = performance.now() + (document.documentElement.classList.contains('has-intro') ? 0 : 250); });
@@ -247,6 +250,7 @@ export async function initMark(hero, canvas) {
     pivot.rotation.y = st.tiltY + spin.yaw + Math.sin(idle * 0.55) * 1.1;   // sways ±63° so it never rests edge-on; dragging can still spin it all the way round
     pivot.rotation.x = st.tiltX + spin.pitch + Math.sin(idle * 0.7) * 0.2 + sp * 0.5;
     mark.rotation.z = st.ang;
+    if (pose) { pivot.rotation.set(pose.x, pose.y, 0); mark.rotation.z = 0; }
     pivot.position.y = (0.5 - L.cy) * L.visH + Math.sin(idle * 0.9) * 0.05 + sp * 0.28 * L.visH;
     pivot.scale.setScalar(1 + Math.sin(idle * 1.3) * 0.012 - sp * 0.1);
 

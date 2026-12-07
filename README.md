@@ -78,7 +78,7 @@ js/config.js        all content: copy, paths, screens
 js/main.js          entry; lazy-loads WebGL / video modules
 js/modules/         intro · mark3d · about · badges3d · player · reel · editing · posters · contact · chrome · lightbox · util
 vendor/three/       three.js r187 + SVGLoader, MeshSurfaceSampler (used by the hero mark)
-Video Editing/      video_editing_file.mp4 (web copy; the 85 MB original is kept outside the repo)
-_derived/           generated thumbnails, video frames, and the cream full-logo lockup cut from Logo/Main Full Logo.svg
+Video Editing/      video_editing_file.mp4 (web copy; the 85 MB original is kept outside the repo) · Aala Maathra Event Countdown Video.mp4 (21 MB, re-saved losslessly with fast start)
+_derived/           generated thumbnails, video frames, and the logo lockups: `logo/mentract-creatives-white.svg` (favicon + MENTRACT / CREATIVES, letters outlined from the Nativera font so no font file ships; used in the top bar and footer), `logo/mark-white.svg` (About-me face mark)
 Logo/ Design Graphics/ Motion Graphics/ about me/   your originals (untouched)
 ```

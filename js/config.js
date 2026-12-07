@@ -75,6 +75,16 @@ export const EDITS = [
     meta: 'Vertical 9:16 · 1080×1920 · 0:40',
     note: 'Event footage cut to the beat — stalls, makers and crowd, ending on the date-and-venue card.',
   },
+  {
+    id: 'edit-2',
+    title: 'Aala Maathra — Event Countdown',
+    src: asset('Video Editing/Aala Maathra Event Countdown Video.mp4'),   // exact file name, spaces and capitals included
+    poster: '_derived/video/edit-2.jpg',
+    duration: 30.3,
+    aspect: '9 / 16',
+    meta: 'Vertical 9:16 · 1080×1920 · 0:30',
+    note: 'Countdown teaser for the Aala Maathra concert — hosts on camera, day-count titles, closing on the line-up and date card.',
+  },
 ];
 
 /* ---------------- Graphic design: social / campaign posters (03, Design Graphics 1–9) ---------------- */
