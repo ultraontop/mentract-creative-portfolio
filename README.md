@@ -48,6 +48,14 @@ One shared player drives both the Video Editing section (`editing.js`: list of e
 3. Optional: `poster` (a still in `_derived/video/`), `aspect` (`'9 / 16'`, `'16 / 9'`, `'1 / 1'`), `meta`, `note`.
 The list, the count and the player pick it up automatically.
 
+## Top bar
+
+The brand is the white favicon (`_derived/logo/mark-white.svg`) plus the outlined MENTRACT / CREATIVES wordmark (`_derived/logo/mentract-creatives-word-white.svg`). The favicon turns with the scroll (`initBrandSpin` in `js/modules/chrome.js`): one full 360° turn per screen-height scrolled, eased, finishing the turn it is in when scrolling stops so it always rests upright; big jumps catch up at most one turn; `transform: rotate()` only, and the loop stops once settled. The nav links have one liquid-glass pill (`initNavPill`) that glides to the hovered / focused link, or to the link of the section in view. "Direct connect" is white with dark-blue text.
+
+## Section 03 — Graphic Design
+
+One poster view for every screen (no zoom modes): a 3 × 3 wall on desktop and tablet, 2 columns on phones with the 9th poster centred. "HIT HARD.", "BEAT." (04), "FRAME." (05) and "UNFORGETTABLE." (06) use each section's brand accent colour.
+
 ## Start from the top
 
 Every load and refresh starts at section 01 with the entrance playing: `history.scrollRestoration = 'manual'`, any `#section` in the URL is dropped on load, and the nav links no longer write one. Clicking the Mentract logo in the top bar reloads the site from the start.
