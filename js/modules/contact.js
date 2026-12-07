@@ -60,7 +60,7 @@ export function initContact(reel) {
   });
 
   $('#replayMotion').addEventListener('click', () => {
-    const el = $('#motion');   // 06 Motion Graphics
+    const el = $('#motion');   // 05 Motion Graphics
     window.__scroller?.scrollTo(el.getBoundingClientRect().top + scrollY);
     setTimeout(() => reel && reel.replay(), 900);
   });

@@ -161,24 +161,39 @@ export async function initMark(hero, canvas) {
   const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 60);
   const pivot = new THREE.Group(); pivot.add(mark); scene.add(pivot);
 
-  /* layout: the mark is ~54 % of the hero's height, centred horizontally, a little above the middle */
-  const L = { w: 1, h: 1, visH: 4, D: 400, left: 0, top: 0 };
-  observeSize(canvas, (w, h) => {
+  /* layout: on wide screens the mark is ~54 % of the hero's height, centred horizontally, a little above the middle.
+     On phones it is fitted into the free band between the eyebrow / stamp block and the PORTFOLIO title (with a margin),
+     and never wider than 70 % of the screen, so it never runs under the header text or out past the screen edges. */
+  const L = { w: 1, h: 1, visH: 4, D: 400, left: 0, top: 0, cy: 0.40 };
+  const fit = (w, h) => {
+    if (w < 700) {
+      const hr = hero.getBoundingClientRect(), top = hero.querySelector('.hero__top'), title = hero.querySelector('.hero__title');
+      if (top && title) {
+        const a = top.getBoundingClientRect().bottom - hr.top + 14, b = title.getBoundingClientRect().top - hr.top - 14;
+        if (b - a > 140) return { D: Math.min(b - a, w * 0.7), cy: (a + b) / 2 / h };
+      }
+      return { D: Math.min(h * 0.46, w * 0.7), cy: 0.45 };
+    }
+    return { D: Math.min(h * 0.54, w * 0.8, 600), cy: 0.40 };
+  };
+  const layout = (w, h) => {
     pr = pixelRatioFor(w, h);
     renderer.setPixelRatio(pr); uniforms.uPx.value = pr;
     renderer.setSize(w, h, false);
     const r = canvas.getBoundingClientRect(); L.left = r.left; L.top = r.top + scrollY;   // cached: no layout reads per pointer move
     camera.aspect = w / h;
-    const D = Math.min(h * 0.54, w * 0.8, 600);               // on-screen diameter of the mark, px
-    L.w = w; L.h = h; L.D = D;
+    const { D, cy } = fit(w, h);                              // on-screen diameter of the mark (px) and its centre
+    L.w = w; L.h = h; L.D = D; L.cy = cy;
     L.visH = (h * 2) / D;                                    // world units visible vertically (mark = 2 units wide)
     camera.position.z = L.visH / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
     camera.updateProjectionMatrix();
     uniforms.uAspect.value = w / h;
     uniforms.uRef.value = camera.position.z;                 // dots are uDot px wide at the mark's depth
     uniforms.uDot.value = clamp(D / 215, 1.7, 3.1);
-  });
-  const CY = 0.40;                                           // mark centre, as a fraction of hero height from the top
+  };
+  observeSize(canvas, layout);
+  // the title's height settles once the web font arrives: re-fit then
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { const r = canvas.getBoundingClientRect(); layout(Math.max(1, Math.round(r.width)), Math.max(1, Math.round(r.height))); });
 
   /* ---------- interaction ---------- */
   const reduce = prefersReducedMotion();
@@ -221,7 +236,7 @@ export async function initMark(hero, canvas) {
       st.ptrX = st.ptrX > 5 ? tx : damp(st.ptrX, tx, 16, dt);
       st.ptrY = st.ptrY > 5 ? ty : damp(st.ptrY, ty, 16, dt);
     }
-    const cx = L.w / 2, cy = L.h * CY;
+    const cx = L.w / 2, cy = L.h * L.cy;
     const near = inside ? clamp(1 - Math.hypot(aim.px - cx, aim.py - cy) / (L.D * 0.62), 0, 1) : 0;
 
     st.ang += (0.14 + kick * 1.4) * dt * (reduce ? 0 : 1);
@@ -232,7 +247,7 @@ export async function initMark(hero, canvas) {
     pivot.rotation.y = st.tiltY + spin.yaw + Math.sin(idle * 0.55) * 1.1;   // sways ±63° so it never rests edge-on; dragging can still spin it all the way round
     pivot.rotation.x = st.tiltX + spin.pitch + Math.sin(idle * 0.7) * 0.2 + sp * 0.5;
     mark.rotation.z = st.ang;
-    pivot.position.y = (0.5 - CY) * L.visH + Math.sin(idle * 0.9) * 0.05 + sp * 0.28 * L.visH;
+    pivot.position.y = (0.5 - L.cy) * L.visH + Math.sin(idle * 0.9) * 0.05 + sp * 0.28 * L.visH;
     pivot.scale.setScalar(1 + Math.sin(idle * 1.3) * 0.012 - sp * 0.1);
 
     uniforms.uTime.value = t;

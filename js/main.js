@@ -5,7 +5,6 @@ import { $, watchVisible, onIntroReveal } from './modules/util.js';
 import { initSmoothScroll, initAnchors, initScrollState, initReveal, initCursor, initBrandReset } from './modules/chrome.js';
 import { initLightbox } from './modules/lightbox.js';
 import { initAbout } from './modules/about.js';
-import { initManifesto } from './modules/manifesto.js';
 import { initPosterWall } from './modules/posters.js';
 import { initContact } from './modules/contact.js';
 
@@ -25,7 +24,6 @@ safe('lightbox', initLightbox);
 
 /* ---- light sections ---- */
 safe('about', initAbout);
-safe('manifesto', initManifesto);
 safe('poster-wall', initPosterWall);
 // after sections that inject .reveal nodes; the hero text reveals as the entrance's favicon window opens
 onIntroReveal(() => safe('reveal', initReveal));
@@ -35,11 +33,11 @@ import('./modules/mark3d.js')
   .then((m) => m.initMark($('#hero'), $('#markCanvas')))
   .catch((e) => console.error('[mark3d]', e));
 
-/* ---- 06 motion graphics + 07 contact (contact needs the motion player for "replay") ---- */
+/* ---- 05 motion graphics + 06 contact (contact needs the motion player for "replay") ---- */
 import('./modules/reel.js').then((m) => { const reel = m.initReel(); initContact({ replay: () => reel.replay() }); })
   .catch((e) => { console.error('[reel]', e); safe('contact', () => initContact(null)); });
 
-/* ---- 05 video editing (set up as it approaches; the video itself only loads its metadata until played) ---- */
+/* ---- 04 video editing (set up as it approaches; the video itself only loads its metadata until played) ---- */
 lazy($('#editing'), () => import('./modules/editing.js').then((m) => m.initEditing())
   .catch((e) => console.error('[editing]', e)), '900px');
 

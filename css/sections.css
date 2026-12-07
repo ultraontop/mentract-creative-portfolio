@@ -1,5 +1,5 @@
 /* ==================================================================
-   Sections — 01 hero · 02 about me · 03 manifesto · 04 graphic design · 05 video editing · 06 motion graphics · 07 contact
+   Sections — 01 hero · 02 about me · 03 graphic design · 04 video editing · 05 motion graphics · 06 contact
 ================================================================== */
 
 /* ---------------- 01 HERO ---------------- */
@@ -56,6 +56,7 @@
 .about__disc { position: absolute; inset: 11%; border-radius: 50%; background: var(--blue); box-shadow: inset 0 0 0 1.5px rgba(244,224,193,.3), 0 30px 80px rgba(3,8,24,.6); }
 .about__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: spin 80s linear infinite; }
 .about__ring text { font-family: var(--font); font-weight: var(--fw-semi); font-size: 6.2px; letter-spacing: .2em; fill: rgba(244,224,193,.8); }
+.about__ring .about__ring-hi { fill: #fff; }   /* only MENTRACT CREATIVES is pure white; the rest of the ring stays cream */
 /* the face (void centre at 48.54% / 35% of me.png) sits exactly on the disc's vertical centre line */
 .about__fig {
   position: absolute; left: 5.34%; top: 7.1%; width: 92%; margin: 0;
@@ -93,11 +94,10 @@
 .app--ai .app__tile, .app--pr .app__tile { --tilt: perspective(600px) rotateX(14deg) rotateY(22deg); }
 .app--ai .app__tile { animation-delay: -1.6s; } .app--ae .app__tile { animation-delay: -3.2s; } .app--pr .app__tile { animation-delay: -4.8s; }
 .app__tile b { font-weight: var(--fw-semi); font-size: clamp(22px, 2.5vw, 34px); line-height: 1; letter-spacing: -0.02em; color: var(--app-fg); }
-.app__name { color: #fff; font-size: 10px; letter-spacing: .1em; white-space: nowrap; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
 .app--ps { --app-bg: #001E36; --app-fg: #31A8FF; }
 .app--ai { --app-bg: #330000; --app-fg: #FF9A00; }
 .app--ae { --app-bg: #00005B; --app-fg: #9999FF; }
-.app--pr { --app-bg: #2A0634; --app-fg: #EA77FF; }
+.app--pr { --app-bg: #00005B; --app-fg: #9999FF; }   /* tile colours as in Sample.png */
 @keyframes fxFloat { from { translate: 0 -6px; } to { translate: 0 8px; } }
 /* 3D liquid-glass badges (js/modules/badges3d.js): one canvas across the full page width at the stage's height draws each badge
    in a small square over its slot; the slot keeps the label and becomes the drag / hover handle; the flat tile hides */
@@ -119,8 +119,9 @@
 .about__visual:not(.is-in) .app__tile { animation-play-state: paused; }
 
 /* copy: brand title (ash top line, cream brand line), highlights, expandable list */
-.about__title { margin-bottom: clamp(18px, 2vw, 26px); color: #fff; }
-.about__title .light { color: var(--cream); }
+/* MENTRACT CREATIVES: bold, one weight and one tracking for both lines (white, then brand cream) */
+.about__title { margin-bottom: clamp(18px, 2vw, 26px); color: #fff; font-weight: var(--fw-bold); letter-spacing: -0.035em; }
+.about__title-2 { color: var(--cream); }
 .about .lede { color: var(--soft); }
 .about__stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: clamp(26px, 3vw, 38px) 0 0; }
 .about__stat { padding: 16px 16px 14px; border-radius: var(--r); border: 1px solid var(--line); background: rgba(255,255,255,.04); }
@@ -152,29 +153,7 @@
 .acc__link { display: inline-flex; gap: 8px; margin-top: 12px; padding: 4px 0; border-bottom: 1px solid currentColor; font-weight: var(--fw-semi); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--cream); transition: color .25s; }
 .acc__link:hover { color: var(--blue-hi); }
 
-/* ---------------- 03 MANIFESTO ---------------- */
-.manifesto__frame { padding: clamp(36px, 7vw, 110px) clamp(24px, 5vw, 80px); margin-bottom: clamp(48px, 6vw, 90px); }
-.manifesto__title { font-size: clamp(44px, 9.2vw, 156px); line-height: .92; }
-.manifesto__title .w { color: color-mix(in srgb, var(--fg) 18%, transparent); transition: color .35s; }
-.manifesto__title .w.lit { color: var(--fg); }
-.manifesto__title .w.lit.hot { color: var(--accent); }
-.manifesto__sys { position: absolute; top: 14px; left: 54px; color: var(--accent); }
-.cross { position: absolute; width: 18px; height: 18px; opacity: .85; }
-.cross::before, .cross::after { content: ''; position: absolute; background: var(--accent); }
-.cross::before { left: 8px; top: 0; width: 1.5px; height: 100%; }
-.cross::after { top: 8px; left: 0; height: 1.5px; width: 100%; }
-.cross--a { right: 9%; top: 14%; } .cross--b { left: 6%; bottom: 28%; } .cross--c { right: 24%; bottom: 10%; }
-.manifesto__cols { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
-.services { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
-.services li { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--hair); color: var(--fg); line-height: 1; }
-.services b { color: var(--accent); font-weight: var(--fw-semi); }
-.manifesto__list li { display: grid; grid-template-columns: 44px 1fr; gap: 18px; padding: 22px 0; border-top: 1px solid var(--hair); }
-.manifesto__list li:last-child { border-bottom: 1px solid var(--hair); }
-.manifesto__list .mono { color: var(--accent); padding-top: 8px; }
-.manifesto__list h3 { font-weight: var(--fw-semi); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.05; letter-spacing: -0.025em; margin-bottom: 8px; }
-.manifesto__list p { color: var(--muted); max-width: 44ch; }
-
-/* ---------------- 06 MOTION GRAPHICS (player is shared with 05) ---------------- */
+/* ---------------- 05 MOTION GRAPHICS (player is shared with 04) ---------------- */
 .reel__tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: clamp(28px, 4vw, 48px) 0 18px; }
 .reel__tabs .chip { height: 44px; padding: 0 20px; display: inline-flex; align-items: center; gap: 10px; }
 .reel__tabs .chip small { opacity: .6; font-size: 10px; font-weight: var(--fw-medium); }
@@ -250,7 +229,7 @@
 .card h4 { font-weight: var(--fw-semi); font-size: 22px; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 6px; }
 .card p { font-size: 13px; color: var(--muted); }
 
-/* ---------------- 04 GRAPHIC DESIGN — CAMPAIGNS ---------------- */
+/* ---------------- 03 GRAPHIC DESIGN — CAMPAIGNS ---------------- */
 .social__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: clamp(28px, 4vw, 56px); }
 .social__tools { display: flex; align-items: center; gap: 14px; }
 .social__zoom { display: flex; gap: 8px; }
@@ -277,7 +256,7 @@
 .posters.is-index .poster__n { top: 4px; left: 4px; padding: 3px 5px; font-size: 9px; }
 .social__foot { margin-top: 22px; color: var(--muted); }
 
-/* ---------------- 05 VIDEO EDITING ----------------
+/* ---------------- 04 VIDEO EDITING ----------------
    Desktop: the player on the left (sized by height, so vertical 9:16 edits stay whole on screen), title + list on the right.
    Phones / tablets: title → player → list. */
 .edit { background: radial-gradient(60% 55% at 28% 55%, color-mix(in srgb, var(--blue) 38%, var(--navy-deep)), var(--navy-deep) 72%); }
@@ -315,7 +294,7 @@
 .edit__item:hover .edit__go, .edit__item.is-active .edit__go { background: var(--blue-hi); }
 .edit__item:active .edit__go { transform: scale(.92); }
 
-/* ---------------- 07 CONTACT ---------------- */
+/* ---------------- 06 CONTACT ---------------- */
 .contact { padding-bottom: 36px; }
 .contact .eyebrow { color: rgba(255,255,255,.78); }
 .contact__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); margin: clamp(40px, 6vw, 80px) 0; align-items: start; }
@@ -361,7 +340,7 @@
   .cards { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 900px) {
-  .manifesto__cols, .contact__grid, .about__grid { grid-template-columns: 1fr; }
+  .contact__grid, .about__grid { grid-template-columns: 1fr; }
   .about__visual { --stage: min(100%, 440px); }
   .edit__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "head" "stage" "list"; }
   .edit__stage .player { width: min(100%, calc(min(72svh, 680px) * var(--arw, .5625))); }
@@ -375,7 +354,8 @@
 }
 @media (max-width: 600px) {
   .cards { grid-template-columns: 1fr; }
-  .hero__title { font-size: clamp(40px, 14.6vw, 140px); }
+  .hero__title { font-size: clamp(38px, 13.6vw, 140px); }   /* room to spare in any phone font, so PORTFOLIO is never cut */
+  .hero__center-flat { top: 47%; width: 64vw; }
   .hero__top { flex-direction: column-reverse; align-items: flex-end; gap: 10px; }
   .hero__top .eyebrow { align-self: flex-start; font-size: 10px; line-height: 1.5; margin-bottom: 0; background: color-mix(in srgb, var(--paper) 78%, transparent); padding: 6px 10px; border-radius: var(--r-xs); }
   .hero__top .eyebrow::before { display: none; }
@@ -392,10 +372,13 @@
   .acc__s { display: none; }
   .acc__btn { grid-template-columns: 28px minmax(0, 1fr) 30px; gap: 12px; }
   .acc__body { padding-left: 40px; }
-  .app { width: 52px; gap: 6px; }
-  .app--ps, .app--ae { left: -1%; } .app--ai, .app--pr { right: -1%; }
-  .app--ps, .app--ai { top: -5%; } .app--ae, .app--pr { bottom: -5%; }
-  .app__name { font-size: 8.5px; letter-spacing: .08em; }
+  /* phones: the ring + disc shrink to 78% inside the badge square, leaving the four corners clear for the badges, so the
+     curved text and the badges never touch */
+  .about__visual { padding-block: calc(var(--stage) * .11); }
+  .about__stage { width: calc(var(--stage) * .78); }
+  .app { width: calc(var(--stage) * .15); }
+  .app--ps, .app--ae { left: 1%; } .app--ai, .app--pr { right: 1%; }
+  .app--ps, .app--ai { top: 1%; } .app--ae, .app--pr { bottom: 1%; }
   .edit__go { width: 36px; height: 36px; border-radius: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {

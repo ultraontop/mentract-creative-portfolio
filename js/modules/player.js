@@ -1,5 +1,6 @@
-/* Shared video player — used by 05 Video Editing (editing.js) and 06 Motion Graphics (reel.js).
+/* Shared video player — used by 04 Video Editing (editing.js) and 05 Motion Graphics (reel.js).
    Markup: a `.player` element whose parts carry data-p="video|big|label|play|mute|full|scrub|buf|fill|knob|marks|dur|state".
+   `big` (the centre play overlay) and `label` are optional: the Video Editing player has neither, so its frame stays clean.
    Sound is ON by default (falls back to muted only if the browser blocks audible playback); controls are SVG icon buttons;
    a player pauses when scrolled away / tab hidden, and starting one player pauses every other one on the page. */
 import { clamp, fmtTime, watchVisible } from './util.js';
@@ -79,7 +80,7 @@ export function createPlayer(root, { onTime } = {}) {
     if (autoplay) video.addEventListener('loadedmetadata', () => { video.currentTime = at; play(); }, { once: true });
   }
 
-  big.addEventListener('click', toggle);
+  if (big) big.addEventListener('click', toggle);
   pPlay.addEventListener('click', toggle);
   video.addEventListener('click', toggle);
   pMute.addEventListener('click', () => { video.muted = !video.muted; syncMute(); });

@@ -38,7 +38,7 @@
   --r-xs: 6px;    /* tiny tags / timecodes */
   --r-sm: 12px;   /* buttons, inner images, inputs */
   --r: 18px;      /* cards, nav, panels */
-  --r-lg: 24px;   /* large stages: player, 3D stage, manifesto frame */
+  --r-lg: 24px;   /* large stages: video players, About-me cards */
 }
 
 /* derived tokens must resolve per tone, so they live on the tone element itself */

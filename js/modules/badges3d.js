@@ -1,27 +1,29 @@
 /* 02 — About me: Ps · Ai · Ae · Pr as 3D liquid-glass badges.
    Ported from adobe-3d-badges.js (ExtrudeGeometry rounded-rect body + chrome sides + physical glass face + CanvasTexture emblem),
-   tuned to the Mentract palette: dark-blue glass faces, cream-white chrome, reflections lit in brand blue / cream / white; each
-   app keeps its own letter colour and glow.
+   coloured as in Sample.png (Ps #001E36 / #31A8FF, Ai #330000 / #FF9A00, Ae + Pr #00005B / #9999FF): solid letters on a glossy
+   glass face, sides tinted in the badge's own hue, reflections lit in brand blue / cream / white.
 
    Rendering: ONE transparent canvas spans the page width at the stage's height. Each frame it is cleared once and every badge is
    drawn into a small square viewport (scissor) centred on its HTML slot (.app__tile), with a straight-on camera, so there is no
    perspective skew and almost no fill cost. The slots are what slides in / out (CSS), so the badges simply follow them.
 
    Interaction (per slot): drag to spin (inertia, then it eases back to face front; touch works too), hover to boost the glow with
-   a slight lift and tilt toward the pointer. A shine line sweeps one badge at a time, Ps → Ai → Ae → Pr, every 5 s.
+   a slight lift and tilt toward the pointer. A soft, wide liquid-glass sheen sweeps one badge at a time, Ps → Ai → Ae → Pr, every 5 s.
    Nothing renders while the section is off-screen or the tab is hidden (visibleLoop). Physical "transmission" is off on purpose:
    on a transparent canvas it has nothing to refract and costs an extra render pass every frame. */
 import * as THREE from 'three';
 import { $, $$, clamp, damp, visibleLoop, observeSize, webglAvailable, prefersReducedMotion, pixelRatioFor } from './util.js';
 
-const BADGES = [   // exact order: Photoshop, Illustrator, After Effects, Premiere Pro
-  { id: 'ps', text: 'Ps', face: 0x0b1d44, stroke: 'rgba(88,196,255,.9)',  glow: '#31a8ff', bright: '#d4efff' },
-  { id: 'ai', text: 'Ai', face: 0x101a3e, stroke: 'rgba(255,168,66,.9)',  glow: '#ff9a00', bright: '#ffe6c2' },
-  { id: 'ae', text: 'Ae', face: 0x0e1848, stroke: 'rgba(176,148,255,.9)', glow: '#9999ff', bright: '#e2dcff' },
-  { id: 'pr', text: 'Pr', face: 0x111b4c, stroke: 'rgba(214,132,255,.9)', glow: '#c77dff', bright: '#f0dcff' },
+/* exact order: Photoshop, Illustrator, After Effects, Premiere Pro. Colours match Sample.png: `face` is the tile colour,
+   `glow` the letter colour (also used for the hover glow and halo). */
+const BADGES = [
+  { id: 'ps', text: 'Ps', face: 0x001e36, glow: '#31a8ff' },
+  { id: 'ai', text: 'Ai', face: 0x330000, glow: '#ff9a00' },
+  { id: 'ae', text: 'Ae', face: 0x00005b, glow: '#9999ff' },
+  { id: 'pr', text: 'Pr', face: 0x00005b, glow: '#9999ff' },
 ];
 const SHINE_EVERY = 5;      // seconds between shines; each one goes to the next badge
-const SHINE_DUR = 1.15;     // seconds a sweep takes
+const SHINE_DUR = 1.8;      // seconds a (soft, wide) sweep takes
 const SLOT_PAD = 1.75;      // the square a badge is drawn in, relative to its slot width (room for tilt + glow)
 const FONT = '600 250px "SF UI Display", "SF Pro Display", Inter, -apple-system, sans-serif';
 
@@ -37,12 +39,10 @@ function roundedRect(w, h, r) {
 function emblemTexture(renderer, cfg, size = 512) {
   const c = document.createElement('canvas'); c.width = c.height = size;
   const g = c.getContext('2d');
-  g.strokeStyle = cfg.stroke; g.lineWidth = 10;
-  const p = 46, r = 70;
-  g.beginPath(); g.roundRect ? g.roundRect(p, p, size - 2 * p, size - 2 * p, r) : g.rect(p, p, size - 2 * p, size - 2 * p); g.stroke();
+  // solid letters in the app colour, as in Sample.png (no inner frame); a faint same-colour bloom keeps them crisp on glass
   g.font = FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.shadowColor = cfg.glow; g.shadowBlur = 40; g.fillStyle = cfg.glow; g.fillText(cfg.text, size / 2, size / 2 + 12);
-  g.shadowBlur = 0; g.fillStyle = cfg.bright; g.fillText(cfg.text, size / 2, size / 2 + 12);
+  g.shadowColor = cfg.glow; g.shadowBlur = 14; g.fillStyle = cfg.glow; g.fillText(cfg.text, size / 2, size / 2 + 12);
+  g.shadowBlur = 0; g.fillText(cfg.text, size / 2, size / 2 + 12);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -84,11 +84,13 @@ const SHINE_FS = /* glsl */`
   void main() {
     vec2 p = vUv * 2.0 - 1.0;
     float inside = 1.0 - smoothstep(-0.02, 0.02, sdRound(p, vec2(1.0), 0.46));
-    float d = p.x * 0.55 + p.y;                       // diagonal line, top-left → bottom-right sweep
-    float c = mix(-1.9, 1.9, uP);
-    float band = exp(-pow((d - c) / 0.16, 2.0)) * 0.35 + exp(-pow((d - c) / 0.035, 2.0)) * 0.95;
-    float a = band * inside * uA;
-    gl_FragColor = vec4(vec3(1.0, 0.98, 0.94) * a, a);
+    // a soft, wide, diffused liquid-glass sheen (no hard core line): two broad gaussians, brighter toward the top edge
+    float d = (p.x + p.y) * 0.7071;                   // diagonal, top-left → bottom-right
+    float c = mix(-2.2, 2.2, uP);
+    float band = exp(-pow((d - c) / 0.55, 2.0)) * 0.22 + exp(-pow((d - c) / 0.24, 2.0)) * 0.2;
+    float lift = 0.75 + 0.25 * vUv.y;                 // a touch stronger near the top, like light on curved glass
+    float a = band * lift * inside * uA;
+    gl_FragColor = vec4(vec3(1.0, 0.99, 0.97) * a, a);
   }`;
 
 export async function initBadges(visual) {
@@ -122,18 +124,24 @@ export async function initBadges(visual) {
   const depth = 0.36, bevelT = 0.09, bevelS = 0.08;
   const body = new THREE.ExtrudeGeometry(roundedRect(2, 2, 0.46), { depth, bevelEnabled: true, bevelThickness: bevelT, bevelSize: bevelS, bevelSegments: 8, curveSegments: 28 });
   body.center();
-  const chrome = new THREE.MeshPhysicalMaterial({ color: 0xf1e6d4, metalness: 1, roughness: 0.16, clearcoat: 1, envMapIntensity: 1.25 });
   const plane = new THREE.PlaneGeometry(1.9, 1.9), shinePlane = new THREE.PlaneGeometry(2, 2), haloPlane = new THREE.PlaneGeometry(3.5, 3.5);   // fades out inside the badge's square
   const halo = haloTexture();
   const front = depth / 2 + bevelT + 0.002;
 
   const badges = BADGES.map((cfg, i) => {
     const g = new THREE.Group();
+    // glass face in the exact Sample.png tile colour: it carries its own colour as emissive so lighting can't shift the tone,
+    // while clearcoat + iridescence + reflections give the liquid-glass gloss on top. Sides: polished metal tinted between the
+    // tile colour and the letter colour, so the bevel depth reads in the badge's own hue.
+    const faceCol = new THREE.Color(cfg.face), glowCol = new THREE.Color(cfg.glow);
     const faceMat = new THREE.MeshPhysicalMaterial({
-      color: cfg.face, metalness: 0.25, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.04,
-      iridescence: 0.35, envMapIntensity: 1.6, emissive: new THREE.Color(cfg.glow), emissiveIntensity: 0,
+      color: faceCol, metalness: 0.1, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.04,
+      iridescence: 0.25, envMapIntensity: 0.9, emissive: faceCol.clone(), emissiveIntensity: 0.85,
     });
-    g.add(new THREE.Mesh(body, [faceMat, chrome]));
+    const sideMat = new THREE.MeshPhysicalMaterial({
+      color: faceCol.clone().lerp(glowCol, 0.42), metalness: 0.75, roughness: 0.2, clearcoat: 1, envMapIntensity: 1.1,
+    });
+    g.add(new THREE.Mesh(body, [faceMat, sideMat]));
     const emblemMat = new THREE.MeshBasicMaterial({ map: emblemTexture(renderer, cfg), transparent: true, toneMapped: false, depthWrite: false });
     const f = new THREE.Mesh(plane, emblemMat); f.position.z = front;
     const b = f.clone(); b.position.z = -front; b.rotation.y = Math.PI;
@@ -145,7 +153,7 @@ export async function initBadges(visual) {
     g.add(glow, f, b, shine);
     g.visible = false;
     scene.add(g);
-    return { cfg, g, faceMat, emblemMat, shineMat, haloMat, slot: slots[i], i,
+    return { cfg, g, faceMat, emblemMat, shineMat, haloMat, faceCol, glowCol, slot: slots[i], i,
       hover: 0, hoverT: 0, tx: 0, ty: 0, txT: 0, tyT: 0, rotY: 0, rotX: 0, vY: 0, vX: 0, dragging: false, rect: null };
   });
 
@@ -185,10 +193,18 @@ export async function initBadges(visual) {
 
   /* ---------- sizing: the canvas spans the page width, so badges can slide in from the screen edges ---------- */
   let cw = 1, ch = 1;
+  /* The canvas runs from the screen's left edge to just short of the About copy (desktop: into the column gap only; one-column
+     layouts: the full width). Badges waiting off to the side are therefore clipped at that edge — they can never show up over
+     the text or while the hero is still on screen — and they slide in from the sides when the section arrives. The section's
+     own overflow clip keeps them from bleeding into the hero above or the next section below. */
+  const copy = $('.about__copy');
   const resize = () => {
     const vr = visual.getBoundingClientRect(), docW = document.documentElement.clientWidth;
-    canvas.style.left = `${-vr.left}px`; canvas.style.width = `${docW}px`;
-    cw = docW; ch = Math.max(1, Math.round(canvas.getBoundingClientRect().height));
+    const cp = copy && copy.getBoundingClientRect();
+    const sideBySide = cp && cp.left >= vr.right - 1;
+    const right = sideBySide ? Math.min(docW, vr.right + (cp.left - vr.right) * 0.85) : docW;
+    canvas.style.left = `${-vr.left}px`; canvas.style.width = `${Math.round(right)}px`;
+    cw = Math.max(1, Math.round(right)); ch = Math.max(1, Math.round(canvas.getBoundingClientRect().height));
     renderer.setPixelRatio(pixelRatioFor(cw, ch, { budget: 1.6e6 }));
     renderer.setSize(cw, ch, false);
   };
@@ -223,16 +239,22 @@ export async function initBadges(visual) {
         if (Math.abs(bd.vX) < 0.6) bd.rotX = damp(bd.rotX, 0, 3, dt);
         bd.rotX = clamp(bd.rotX, -0.9, 0.9);
       }
+      // idle: a slow 3D sway on two axes, a gentle bob and a slight roll, offset per badge so they never move in sync
       const sway = calm ? 0 : Math.sin(t * 0.8 + bd.i) * 0.28, bob = calm ? 0 : Math.sin(t * 1.4 + bd.i * 1.2) * 0.07;
-      bd.g.rotation.set(bd.rotX + bd.ty * 0.32, sway + bd.rotY + bd.tx * 0.38, 0);
+      const nod = calm ? 0 : Math.sin(t * 0.6 + bd.i * 1.7) * 0.12, roll = calm ? 0 : Math.sin(t * 0.5 + bd.i * 0.9) * 0.05;
+      bd.g.rotation.set(nod + bd.rotX + bd.ty * 0.32, sway + bd.rotY + bd.tx * 0.38, roll);
       bd.g.position.y = bob;
       bd.g.scale.setScalar(1 + bd.hover * 0.08);
-      bd.faceMat.emissiveIntensity = bd.hover * 0.38;
-      bd.emblemMat.color.setScalar(1 + bd.hover * 0.55);
-      bd.haloMat.opacity = 0.28 + bd.hover * 0.6;
+      // hover glow: the face warms toward its letter colour, letters brighten, the halo grows
+      bd.faceMat.emissive.copy(bd.faceCol).lerp(bd.glowCol, bd.hover * 0.28);
+      bd.faceMat.emissiveIntensity = 0.85 + bd.hover * 0.45;
+      bd.emblemMat.color.setScalar(1 + bd.hover * 0.5);
+      bd.haloMat.opacity = 0.2 + bd.hover * 0.6;
 
+      // soft sheen: eased so it glides in and out
       const sp = !calm && bd.i === shiner && phase < SHINE_DUR ? phase / SHINE_DUR : -1;
-      bd.shineMat.uniforms.uP.value = sp < 0 ? 0 : sp;
+      const ease = sp < 0 ? 0 : sp * sp * (3 - 2 * sp);
+      bd.shineMat.uniforms.uP.value = ease;
       bd.shineMat.uniforms.uA.value = sp < 0 ? 0 : Math.sin(Math.PI * sp);
 
       badges.forEach((o) => { o.g.visible = o === bd; });
