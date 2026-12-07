@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mentract Creatives — Portfolio</title>
-  <meta name="description" content="Mentract Creatives is a visual & motion studio: social campaigns, motion reels and 3D mobile mockups.">
+  <meta name="description" content="Mentract Creatives is a visual & motion studio: graphic design, motion graphics and video editing for social, events and promotion.">
   <meta name="theme-color" content="#0A183B">
   <link rel="icon" type="image/svg+xml" href="Logo/Fevicon.svg">
 
@@ -45,9 +45,9 @@
     <img src="_derived/logo/full-cream.svg" alt="Mentract Creatives" width="154" height="30">
   </a>
   <nav class="nav__links" aria-label="Primary">
-    <a href="#reel">Reel</a>
-    <a href="#social">Campaigns</a>
-    <a href="#phones">3D UI</a>
+    <a href="#social">Design</a>
+    <a href="#editing">Editing</a>
+    <a href="#motion">Motion</a>
     <a href="#contact">Contact</a>
   </nav>
   <div class="nav__idx" aria-hidden="true"><b id="navIdx">01</b></div>
@@ -81,7 +81,7 @@
     </h1>
 
     <div class="hero__foot">
-      <p class="lede reveal" style="--d:3">Posters, reels and 3D interfaces — built with rhythm, tuned for attention.</p>
+      <p class="lede reveal" style="--d:3">Graphic design, motion graphics and video editing — built with rhythm, tuned for attention.</p>
       <div class="hero__cue reveal" style="--d:4">
         <a href="#manifesto" class="hero__scroll"><span class="hero__scroll-line"></span>Scroll</a>
         <p class="mono hero__hint"><i class="dot"></i> Drag to spin · dots react to your cursor</p>
@@ -105,7 +105,12 @@
     </div>
 
     <div class="manifesto__cols">
-      <p class="lede reveal">Mentract is a small, sharp studio. We design for <strong>social, events and promotion</strong> — then make it move, make it dimensional, make it stick.</p>
+      <div class="manifesto__intro">
+      <p class="lede reveal">Mentract is a small, sharp studio. We design for <strong>social, events and promotion</strong> — then make it move, cut it tight, make it stick.</p>
+      <ul class="services mono reveal" aria-label="Services">
+        <li><b>01</b> Graphic Design</li><li><b>02</b> Video Editing</li><li><b>03</b> Motion Graphics</li>
+      </ul>
+      </div>
       <ul class="manifesto__list">
         <li class="reveal" style="--d:1"><span class="mono">A</span><div><h3>Hook first</h3><p>The first second decides. We design it like a title card.</p></div></li>
         <li class="reveal" style="--d:2"><span class="mono">B</span><div><h3>Rhythm second</h3><p>Spacing, easing and cuts follow one beat across every format.</p></div></li>
@@ -115,45 +120,10 @@
   </div>
 </section>
 
-<!-- ============ 04 REEL ============ -->
-<section class="section reel" id="reel" data-tone="ink" data-index="04" aria-labelledby="reelTitle">
+<!-- ============ 03 GRAPHIC DESIGN — CAMPAIGNS ============ -->
+<section class="section social" id="social" data-tone="paper" data-index="03" aria-labelledby="socialTitle">
   <div class="section__inner">
-    <p class="eyebrow reveal"><b>04</b> / SHOWREEL HIGHLIGHTS</p>
-    <h2 class="display" id="reelTitle">
-      <span class="line-mask"><span>Frame</span></span>
-      <span class="line-mask" style="--d:1"><span>by <span class="light">frame.</span></span></span>
-    </h2>
-
-    <div class="reel__tabs" id="reelTabs" role="tablist" aria-label="Choose a reel"></div>
-
-    <div class="player hud hud--lg" id="player" data-cursor="Play">
-      <i class="hud__c1"></i><i class="hud__c2"></i>
-      <video id="reelVideo" playsinline preload="metadata"></video>
-      <div class="player__hud mono" aria-hidden="true">
-        <span class="player__rec"><i></i> <span id="playerState">Paused</span></span>
-      </div>
-      <button class="player__big" id="playerBig" aria-label="Play reel"><span>Play reel</span><small class="mono">Mentract Reel Studio</small></button>
-      <div class="player__bar">
-        <button id="pPlay" class="player__btn" type="button" aria-label="Play"></button>
-        <div class="player__scrub" id="pScrub" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
-          <i class="player__buffer" id="pBuf"></i><i class="player__fill" id="pFill"></i><b class="player__knob" id="pKnob"></b>
-          <span class="player__marks" id="pMarks"></span>
-        </div>
-        <button id="pMute" class="player__btn" type="button" aria-label="Mute" aria-pressed="false"></button>
-        <button id="pFull" class="player__btn" type="button" aria-label="Full screen"></button>
-        <span class="player__dur mono" id="playerDur" aria-label="Duration">00:00</span>
-      </div>
-    </div>
-
-    <h3 class="mono reel__cards-title">Frame breakdown</h3>
-    <div class="cards" id="reelCards"></div>
-  </div>
-</section>
-
-<!-- ============ 05 SOCIAL ============ -->
-<section class="section social" id="social" data-tone="paper" data-index="05" aria-labelledby="socialTitle">
-  <div class="section__inner">
-    <p class="eyebrow reveal"><b>05</b> / SOCIAL &amp; CAMPAIGNS</p>
+    <p class="eyebrow reveal"><b>03</b> / GRAPHIC DESIGN — SOCIAL &amp; CAMPAIGNS</p>
     <div class="social__head">
       <h2 class="display" id="socialTitle">
         <span class="line-mask"><span>Campaigns</span></span>
@@ -173,32 +143,91 @@
   </div>
 </section>
 
-<!-- ============ 08 3D PHONE ============ -->
-<section class="section phones" id="phones" data-tone="navy" data-index="08" aria-labelledby="phonesTitle">
+<!-- ============ 04 VIDEO EDITING (edits listed in js/config.js → EDITS) ============ -->
+<section class="section edit" id="editing" data-tone="navy" data-index="04" aria-labelledby="editTitle">
   <div class="section__inner">
-    <p class="eyebrow reveal"><b>08</b> / UI &amp; 3D MOBILE MOCKUPS</p>
-    <h2 class="display" id="phonesTitle">
-      <span class="line-mask"><span>Interfaces</span></span>
-      <span class="line-mask" style="--d:1"><span>in 3D <span class="light">space.</span></span></span>
-    </h2>
+    <p class="eyebrow reveal"><b>04</b> / VIDEO EDITING</p>
 
-    <div class="phones__stage hud hud--lg" id="phoneStage" data-cursor="Tilt">
-      <i class="hud__c1"></i><i class="hud__c2"></i>
-      <canvas id="phoneCanvas" aria-label="Interactive 3D phone mockup"></canvas>
-      <div class="phones__fallback" id="phoneFallback" hidden></div>
-      <p class="phones__phase mono" aria-hidden="true"><i class="dot"></i><span id="phonePhase">Loading 3D model…</span></p>
-      <div class="phones__readout mono">
-        <span id="phoneName" aria-live="polite">01 — Net Worth Home</span>
-        <span id="phoneHint">Drag to orbit · click a screen</span>
+    <div class="edit__grid">
+      <div class="edit__head">
+        <h2 class="display display--md" id="editTitle">
+          <span class="line-mask"><span>Cut to</span></span>
+          <span class="line-mask" style="--d:1"><span>the <span class="light">beat.</span></span></span>
+        </h2>
+        <p class="lede reveal">Raw footage in, scroll-stopping story out — pacing, sound, captions and colour, edited for reels, events and promotion.</p>
+        <ul class="edit__skills mono reveal" aria-label="Editing craft">
+          <li>Story &amp; pacing</li><li>Beat-synced cuts</li><li>Sound design</li><li>Colour</li><li>Captions &amp; titles</li><li>9:16 · 1:1 · 16:9</li>
+        </ul>
+      </div>
+
+      <div class="edit__stage">
+        <div class="player hud hud--lg is-portrait" id="editPlayer" data-cursor="Play" style="--ar:9 / 16; --arw:.5625">
+          <i class="hud__c1"></i><i class="hud__c2"></i>
+          <video data-p="video" playsinline preload="metadata"></video>
+          <div class="player__hud mono" aria-hidden="true">
+            <span class="player__rec"><i></i> <span data-p="state">Paused</span></span>
+          </div>
+          <button class="player__big" data-p="big" type="button" aria-label="Play edit"><span>Play edit</span><small class="mono" data-p="label">Video Editing</small></button>
+          <div class="player__bar">
+            <button data-p="play" class="player__btn" type="button" aria-label="Play"></button>
+            <div class="player__scrub" data-p="scrub" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+              <i class="player__buffer" data-p="buf"></i><i class="player__fill" data-p="fill"></i><b class="player__knob" data-p="knob"></b>
+              <span class="player__marks" data-p="marks"></span>
+            </div>
+            <button data-p="mute" class="player__btn" type="button" aria-label="Mute" aria-pressed="false"></button>
+            <button data-p="full" class="player__btn" type="button" aria-label="Full screen"></button>
+            <span class="player__dur mono" data-p="dur" aria-label="Duration">00:00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="edit__lists">
+        <h3 class="mono edit__list-title">Edits <span id="editCount">01</span></h3>
+        <ol class="edit__list" id="editList"></ol>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ============ 12 CONTACT ============ -->
-<section class="section contact" id="contact" data-tone="blue" data-index="12" aria-labelledby="contactTitle">
+<!-- ============ 05 MOTION GRAPHICS (pieces listed in js/config.js → VIDEOS) ============ -->
+<section class="section reel" id="motion" data-tone="ink" data-index="05" aria-labelledby="motionTitle">
   <div class="section__inner">
-    <p class="eyebrow reveal"><b>12</b> / START A PROJECT</p>
+    <p class="eyebrow reveal"><b>05</b> / MOTION GRAPHICS</p>
+    <h2 class="display" id="motionTitle">
+      <span class="line-mask"><span>Frame</span></span>
+      <span class="line-mask" style="--d:1"><span>by <span class="light">frame.</span></span></span>
+    </h2>
+
+    <div class="reel__tabs" id="reelTabs" role="tablist" aria-label="Choose a motion graphics piece"></div>
+
+    <div class="player hud hud--lg" id="player" data-cursor="Play">
+      <i class="hud__c1"></i><i class="hud__c2"></i>
+      <video data-p="video" playsinline preload="metadata"></video>
+      <div class="player__hud mono" aria-hidden="true">
+        <span class="player__rec"><i></i> <span data-p="state">Paused</span></span>
+      </div>
+      <button class="player__big" data-p="big" type="button" aria-label="Play motion graphics"><span>Motion Graphics</span><small class="mono" data-p="label">Studio Intro</small></button>
+      <div class="player__bar">
+        <button data-p="play" class="player__btn" type="button" aria-label="Play"></button>
+        <div class="player__scrub" data-p="scrub" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+          <i class="player__buffer" data-p="buf"></i><i class="player__fill" data-p="fill"></i><b class="player__knob" data-p="knob"></b>
+          <span class="player__marks" data-p="marks"></span>
+        </div>
+        <button data-p="mute" class="player__btn" type="button" aria-label="Mute" aria-pressed="false"></button>
+        <button data-p="full" class="player__btn" type="button" aria-label="Full screen"></button>
+        <span class="player__dur mono" data-p="dur" aria-label="Duration">00:00</span>
+      </div>
+    </div>
+
+    <h3 class="mono reel__cards-title">Frame breakdown</h3>
+    <div class="cards" id="reelCards"></div>
+  </div>
+</section>
+
+<!-- ============ 06 CONTACT ============ -->
+<section class="section contact" id="contact" data-tone="blue" data-index="06" aria-labelledby="contactTitle">
+  <div class="section__inner">
+    <p class="eyebrow reveal"><b>06</b> / START A PROJECT</p>
     <h2 class="display display--md" id="contactTitle">
       <span class="line-mask"><span>Let’s build</span></span>
       <span class="line-mask" style="--d:1"><span>something</span></span>
@@ -217,7 +246,7 @@
 
       <form class="form" id="contactForm" novalidate>
         <label class="field"><span class="mono">Name</span><input name="name" type="text" autocomplete="name" placeholder="Your name" required></label>
-        <label class="field"><span class="mono">Project</span><input name="project" type="text" placeholder="Poster set, reel, 3D mockup…" required></label>
+        <label class="field"><span class="mono">Project</span><input name="project" type="text" placeholder="Poster set, motion reel, video edit…" required></label>
         <label class="field"><span class="mono">Email</span><input name="email" type="email" autocomplete="email" placeholder="you@studio.com"></label>
         <button class="btn" type="submit">Prepare brief <span class="arrow">→</span></button>
         <div class="form__result" id="formResult" hidden>
@@ -238,7 +267,7 @@
     <footer class="foot">
       <img src="_derived/logo/full-cream.svg" alt="Mentract Creatives" class="foot__logo" width="174" height="34">
       <p class="mono">© <span id="year">2026</span> Mentract Creatives</p>
-      <button class="foot__replay" id="replayReel">✱ End of scroll — replay motion reel? ↑</button>
+      <button class="foot__replay" id="replayMotion">✱ End of scroll — replay motion graphics? ↑</button>
     </footer>
   </div>
 </section>

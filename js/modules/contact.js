@@ -59,8 +59,8 @@ export function initContact(reel) {
     setTimeout(() => (copyMail.textContent = label), 2200);
   });
 
-  $('#replayReel').addEventListener('click', () => {
-    const el = $('#reel');
+  $('#replayMotion').addEventListener('click', () => {
+    const el = $('#motion');   // 05 Motion Graphics
     window.__scroller?.scrollTo(el.getBoundingClientRect().top + scrollY);
     setTimeout(() => reel && reel.replay(), 900);
   });

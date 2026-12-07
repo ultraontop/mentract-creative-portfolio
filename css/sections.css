@@ -1,5 +1,5 @@
 /* ==================================================================
-   Sections — 01 hero · 02 manifesto · 04 reel · 05 social · 08 phones · 12 contact
+   Sections — 01 hero · 02 manifesto · 03 graphic design · 04 video editing · 05 motion graphics · 06 contact
 ================================================================== */
 
 /* ---------------- 01 HERO ---------------- */
@@ -52,17 +52,20 @@
 .cross::after { top: 8px; left: 0; height: 1.5px; width: 100%; }
 .cross--a { right: 9%; top: 14%; } .cross--b { left: 6%; bottom: 28%; } .cross--c { right: 24%; bottom: 10%; }
 .manifesto__cols { display: grid; grid-template-columns: 1fr 1.2fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
+.services { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+.services li { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--hair); color: var(--fg); line-height: 1; }
+.services b { color: var(--accent); font-weight: var(--fw-semi); }
 .manifesto__list li { display: grid; grid-template-columns: 44px 1fr; gap: 18px; padding: 22px 0; border-top: 1px solid var(--hair); }
 .manifesto__list li:last-child { border-bottom: 1px solid var(--hair); }
 .manifesto__list .mono { color: var(--accent); padding-top: 8px; }
 .manifesto__list h3 { font-weight: var(--fw-semi); font-size: clamp(22px, 2.4vw, 32px); line-height: 1.05; letter-spacing: -0.025em; margin-bottom: 8px; }
 .manifesto__list p { color: var(--muted); max-width: 44ch; }
 
-/* ---------------- 04 REEL ---------------- */
+/* ---------------- 05 MOTION GRAPHICS (player is shared with 04) ---------------- */
 .reel__tabs { display: flex; gap: 10px; flex-wrap: wrap; margin: clamp(28px, 4vw, 48px) 0 18px; }
 .reel__tabs .chip { height: 44px; padding: 0 20px; display: inline-flex; align-items: center; gap: 10px; }
 .reel__tabs .chip small { opacity: .6; font-size: 10px; font-weight: var(--fw-medium); }
-.player { position: relative; aspect-ratio: 16 / 9; background: #000; --c: var(--cream); overflow: hidden; border: 1px solid rgba(244,224,193,.2); border-radius: var(--r-lg); isolation: isolate; }
+.player { position: relative; aspect-ratio: var(--ar, 16 / 9); background: #000; --c: var(--cream); overflow: hidden; border: 1px solid rgba(244,224,193,.2); border-radius: var(--r-lg); isolation: isolate; }
 .player video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
 .player__hud { position: absolute; top: 18px; left: 22px; right: 22px; display: flex; justify-content: space-between; gap: 12px; z-index: 4; pointer-events: none; text-shadow: 0 1px 8px rgba(0,0,0,.6); color: var(--paper); }
 .player__rec { display: inline-flex; align-items: center; gap: 8px; }
@@ -134,7 +137,7 @@
 .card h4 { font-weight: var(--fw-semi); font-size: 22px; line-height: 1.1; letter-spacing: -0.02em; margin: 0 0 6px; }
 .card p { font-size: 13px; color: var(--muted); }
 
-/* ---------------- 05 SOCIAL ---------------- */
+/* ---------------- 03 GRAPHIC DESIGN — CAMPAIGNS ---------------- */
 .social__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap; margin-bottom: clamp(28px, 4vw, 56px); }
 .social__tools { display: flex; align-items: center; gap: 14px; }
 .social__zoom { display: flex; gap: 8px; }
@@ -161,23 +164,45 @@
 .posters.is-index .poster__n { top: 4px; left: 4px; padding: 3px 5px; font-size: 9px; }
 .social__foot { margin-top: 22px; color: var(--muted); }
 
-/* ---------------- 08 PHONES ---------------- */
-.phones { background: radial-gradient(60% 50% at 50% 55%, color-mix(in srgb, var(--blue) 42%, var(--navy-deep)), var(--navy-deep) 72%); }
-.phones__stage { position: relative; margin-top: clamp(32px, 4vw, 56px); height: clamp(540px, 82vh, 900px); border: 1px solid rgba(244,224,193,.18); border-radius: var(--r-lg); overflow: hidden; isolation: isolate; --c: var(--cream); touch-action: pan-y; }
-.phones__stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y;
-  /* the phone rises out of (and exits into) the bottom edge: fade it there instead of cutting it with a hard line */
-  -webkit-mask-image: linear-gradient(to top, transparent 0, #000 11%); mask-image: linear-gradient(to top, transparent 0, #000 11%); }
-.phones__readout { position: absolute; left: 22px; right: 22px; bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); z-index: 4; flex-wrap: wrap; }
-.phones__readout > span:first-child { color: var(--paper); }
-.phones__readout .orig { pointer-events: auto; color: var(--cream); border-bottom: 1px solid currentColor; padding: 4px 0; font-weight: var(--fw-semi); transition: color .25s; }
-.phones__readout .orig:hover { color: var(--blue-hi); }
-.phones__phase { position: absolute; top: 18px; left: 22px; z-index: 4; color: var(--cream); display: flex; align-items: center; gap: 10px; pointer-events: none; min-width: 20ch; }
-.phones__fallback { position: absolute; inset: 0; display: flex; justify-content: center; align-items: center; gap: 4%; padding: 30px; }
-.phones__fallback[hidden] { display: none; }
-.phones__fallback img { height: 82%; width: auto; border-radius: 26px; border: 2px solid rgba(244,224,193,.4); box-shadow: 0 30px 60px rgba(0,0,0,.5); }
-.phones__fallback img:nth-child(2) { height: 96%; }
+/* ---------------- 04 VIDEO EDITING ----------------
+   Desktop: the player on the left (sized by height, so vertical 9:16 edits stay whole on screen), title + list on the right.
+   Phones / tablets: title → player → list. */
+.edit { background: radial-gradient(60% 55% at 28% 55%, color-mix(in srgb, var(--blue) 38%, var(--navy-deep)), var(--navy-deep) 72%); }
+.edit__grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr;
+  grid-template-areas: "stage head" "stage list"; column-gap: clamp(32px, 6vw, 96px); row-gap: clamp(20px, 2.4vw, 32px);
+  margin-top: clamp(28px, 4vw, 48px);
+}
+.edit__head { grid-area: head; align-self: end; }
+.edit__stage { grid-area: stage; display: flex; justify-content: center; align-items: center; min-width: 0; }
+.edit__lists { grid-area: list; align-self: start; min-width: 0; }
+.edit__stage .player { width: min(100%, calc(min(78svh, 760px) * var(--arw, .5625))); }
+.edit__skills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.edit__skills li { padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(244,224,193,.24); color: var(--fg); font-size: 10px; line-height: 1; }
+.edit__list-title { margin: 0 0 12px; display: flex; gap: 10px; align-items: center; color: var(--muted); }
+.edit__list-title span { color: var(--accent); }
+.edit__list { display: grid; gap: 10px; }
+.edit__item {
+  width: 100%; display: grid; grid-template-columns: 64px minmax(0, 1fr) 40px; gap: 16px; align-items: center; text-align: left;
+  padding: 10px 14px 10px 10px; border: 1px solid rgba(244,224,193,.2); border-radius: var(--r); color: var(--fg);
+  transition: border-color .3s, background .3s, transform .5s var(--ease-out);
+}
+.edit__item:hover, .edit__item.is-active { border-color: var(--blue-hi); background: rgba(62,139,255,.08); }
+.edit__item:hover { transform: translateX(4px); }
+.edit__item:focus-visible { outline: 2px solid var(--blue-hi); outline-offset: 2px; }
+.edit__thumb { display: block; width: 100%; aspect-ratio: var(--ar, 9 / 16); max-height: 112px; overflow: hidden; border-radius: var(--r-xs); background: #000; }
+.edit__thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.edit__info { display: grid; gap: 5px; min-width: 0; }
+.edit__n { color: var(--accent); font-size: 11px; }
+.edit__info b { font-weight: var(--fw-semi); font-size: clamp(18px, 1.6vw, 22px); line-height: 1.15; letter-spacing: -0.02em; }
+.edit__info small { color: var(--muted); font-size: 10px; }
+.edit__note { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.edit__go { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: #fff; background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.24); transition: background .2s ease, transform .2s var(--ease-out); }
+.edit__go svg { width: 18px; height: 18px; display: block; }
+.edit__item:hover .edit__go, .edit__item.is-active .edit__go { background: var(--blue-hi); }
+.edit__item:active .edit__go { transform: scale(.92); }
 
-/* ---------------- 12 CONTACT ---------------- */
+/* ---------------- 06 CONTACT ---------------- */
 .contact { padding-bottom: 36px; }
 .contact .eyebrow { color: rgba(255,255,255,.78); }
 .contact__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); margin: clamp(40px, 6vw, 80px) 0; align-items: start; }
@@ -224,6 +249,8 @@
 }
 @media (max-width: 900px) {
   .manifesto__cols, .contact__grid { grid-template-columns: 1fr; }
+  .edit__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "head" "stage" "list"; }
+  .edit__stage .player { width: min(100%, calc(min(72svh, 680px) * var(--arw, .5625))); }
   .hero__foot { flex-direction: column; align-items: flex-start; }
   .hero__cue { align-items: flex-start; }
   .hero__badge { width: 96px; height: 96px; }
@@ -241,12 +268,12 @@
   .player__hud { font-size: 9px; top: 12px; left: 14px; right: 14px; }
   .player__big::before { width: 60px; height: 60px; }
   .player__big { padding-bottom: 46px; gap: 6px; }
-  .player__big small { display: none; }   /* the reel tab above already names it; here it would sit under the control bar */
+  .player__big small { display: none; }   /* the tab / list above already names it; here it would sit under the control bar */
   .player__bar { left: 8px; right: 8px; bottom: 8px; padding: 5px 9px 5px 5px; gap: 6px; border-radius: 14px; }
   .player__btn { width: 36px; height: 36px; border-radius: 11px; }
   .player__btn svg { width: 18px; height: 18px; }
-  .phones__phase { top: 12px; left: 14px; }
-  .phones__stage { height: 470px; }
+  .edit__item { grid-template-columns: 56px minmax(0, 1fr) 36px; gap: 12px; }
+  .edit__go { width: 36px; height: 36px; border-radius: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hero__ring, .hero__scroll-line::after, .dot { animation: none; }

@@ -33,15 +33,13 @@ import('./modules/mark3d.js')
   .then((m) => m.initMark($('#hero'), $('#markCanvas')))
   .catch((e) => console.error('[mark3d]', e));
 
-/* ---- 04 reel + 12 contact (contact needs the reel for "replay") ---- */
+/* ---- 05 motion graphics + 06 contact (contact needs the motion player for "replay") ---- */
 import('./modules/reel.js').then((m) => { const reel = m.initReel(); initContact({ replay: () => reel.replay() }); })
   .catch((e) => { console.error('[reel]', e); safe('contact', () => initContact(null)); });
 
-/* ---- 08 3D phone ---- */
-lazy($('#phones'), () => import('./modules/phones.js').then((m) =>
-  m.initPhones($('#phoneStage'), $('#phoneCanvas'), $('#phoneName'), $('#phoneFallback'),
-    { phase: $('#phonePhase') })
-).catch((e) => console.error('[phones]', e)), '900px');
+/* ---- 04 video editing (set up as it approaches; the video itself only loads its metadata until played) ---- */
+lazy($('#editing'), () => import('./modules/editing.js').then((m) => m.initEditing())
+  .catch((e) => console.error('[editing]', e)), '900px');
 
 /* favicon is wired from the logo manifest too, so the path lives in one place */
 const fav = document.querySelector('link[rel="icon"]');

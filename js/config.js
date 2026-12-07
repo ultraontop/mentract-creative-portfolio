@@ -25,10 +25,7 @@ export const LOGOS = {
   favicon: asset('Logo/Fevicon.svg'),
 };
 
-/* ---------------- 3D model ---------------- */
-export const PHONE_MODEL = asset('3D Models/Iphone_14_Pro_Max_Silver.glb');
-
-/* ---------------- Motion graphics ---------------- */
+/* ---------------- Motion graphics (05) — one tab per piece ---------------- */
 export const VIDEOS = [
   {
     id: 'claude',
@@ -62,7 +59,25 @@ export const VIDEOS = [
   },
 ];
 
-/* ---------------- Social / campaign posters (Design Graphics 1–9) ---------------- */
+/* ---------------- Video editing (04) ----------------
+   One entry per edit, shown in order in the Video Editing list. To add one:
+     1. put the file in "Video Editing/" (keep it web-sized — under 25 MB if you upload through github.com)
+     2. copy an entry below and change `src` to the file name, matching its exact upper/lower case (Vercel is case-sensitive)
+   `poster` (a still image), `aspect` ('9 / 16' vertical, '16 / 9' wide, '1 / 1' square), `meta` and `note` are optional. */
+export const EDITS = [
+  {
+    id: 'edit-1',
+    title: 'Christmas Market — Event Promo',
+    src: asset('Video Editing/video_editing_file.mp4'),
+    poster: '_derived/video/edit-1.jpg',
+    duration: 40.9,
+    aspect: '9 / 16',
+    meta: 'Vertical 9:16 · 1080×1920 · 0:40',
+    note: 'Event footage cut to the beat — stalls, makers and crowd, ending on the date-and-venue card.',
+  },
+];
+
+/* ---------------- Graphic design: social / campaign posters (03, Design Graphics 1–9) ---------------- */
 const POSTER_META = [
   { title: 'Invisible',            tag: 'Awareness' },
   { title: 'Built From Zero',      tag: 'Brand build' },
@@ -82,25 +97,5 @@ export const POSTERS = POSTER_META.map((m, i) => ({
   file: `${i + 1}.png`,
   src: asset(`Design Graphics/${i + 1}.png`),
   thumb: `_derived/design/${i + 1}.jpg`,
-}));
-
-/* ---------------- App UI artboards (App UI Graphics 1–6) ----------------
-   Shown exactly as supplied on the 3D phone and the fan — `thumb` is only the instant placeholder. */
-const ARTBOARD_META = [
-  { title: 'Net Worth Home', tag: 'Dashboard' },
-  { title: 'Analytics',      tag: 'Charts' },
-  { title: 'Budget',         tag: 'Planning' },
-  { title: 'Income',         tag: 'Tracking' },
-  { title: 'Transactions',   tag: 'Ledger' },
-  { title: 'Accounts',       tag: 'Wallets' },
-];
-
-export const ARTBOARDS = ARTBOARD_META.map((m, i) => ({
-  id: `artboard-${i + 1}`,
-  n: i + 1,
-  ...m,
-  file: `Artboard ${i + 1}.png`,
-  src: asset(`App UI Graphics/Artboard ${i + 1}.png`),
-  thumb: `_derived/app/${i + 1}.jpg`,
 }));
 
