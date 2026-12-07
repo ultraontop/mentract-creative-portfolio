@@ -16,7 +16,7 @@
   box-shadow: 0 10px 30px rgba(10, 24, 59, .18);
 }
 .nav__brand { display: flex; align-items: center; }
-.nav__brand img { height: 30px; width: auto; display: block; }
+.nav__brand img { height: 36px; width: auto; display: block; }   /* favicon + MENTRACT / CREATIVES lockup (Nativera, outlined) */
 .nav__links { display: flex; gap: 26px; justify-content: center; }
 .nav__links a {
   font-weight: var(--fw-medium); font-size: 11px; line-height: 1; letter-spacing: .14em; text-transform: uppercase;

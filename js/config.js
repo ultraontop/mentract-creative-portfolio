@@ -67,7 +67,7 @@ export const VIDEOS = [
 export const EDITS = [
   {
     id: 'edit-1',
-    title: 'Christmas Market — Event Promo',
+    title: 'Green Popup Market — Christmas Market',
     src: asset('Video Editing/video_editing_file.mp4'),
     poster: '_derived/video/edit-1.jpg',
     duration: 40.9,

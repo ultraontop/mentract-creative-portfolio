@@ -329,7 +329,7 @@
 .form__help a, .form__help button { color: #fff; font-weight: var(--fw-semi); text-decoration: underline; text-underline-offset: 3px; }
 .form__help a:hover, .form__help button:hover { color: var(--cream); }
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; padding-top: 26px; border-top: 1px solid rgba(255,255,255,.6); }
-.foot__logo { height: 34px; width: auto; display: block; }
+.foot__logo { height: 40px; width: auto; display: block; }
 .foot__replay { padding: 10px 0; border-bottom: 1px solid currentColor; font-weight: var(--fw-medium); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; transition: color .3s; }
 .foot__replay:hover { color: var(--cream); }
 
