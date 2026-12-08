@@ -20,8 +20,6 @@ export const SITE = {
 
 /* ---------------- Logos (the favicon file on disk is spelled "Fevicon.svg") ---------------- */
 export const LOGOS = {
-  main: asset('Logo/Main Full Logo.svg'),
-  text: asset('Logo/Brand Text Logo.svg'),
   favicon: asset('Logo/Fevicon.svg'),
 };
 

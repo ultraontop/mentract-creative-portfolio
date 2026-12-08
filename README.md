@@ -62,10 +62,12 @@ Every load and refresh starts at section 01 with the entrance playing: `history.
 
 ## Performance
 
-- WebGL canvases use `pixelRatioFor()` (`js/modules/util.js`): at most 1.5× on touch screens and 2× elsewhere, and lowered further so a canvas never renders more than ~2.4 M pixels (4K / high-DPR screens stay smooth). The hero's dot mark renders without MSAA (soft round dots don't need it).
-- The hero's 3D mark stops rendering when it's off-screen or the tab is hidden (`visibleLoop`). Videos only load metadata until played, and pause when scrolled away or when the tab is hidden; only one plays at a time. The Video Editing section's code loads as it approaches.
+- Scrolling is the browser's own (no JS wheel-scroller), so it runs off the main thread and stays smooth while the 3D canvases draw. Nav links use the browser's built-in smooth scroll.
+- WebGL canvases use `pixelRatioFor()` (`js/modules/util.js`), lowered so a canvas never renders more than its pixel budget: the hero's dot mark at most 1.5× and ~1.4 M pixels (soft round dots, no MSAA), the About badges ~1.2 M pixels.
+- The hero's 3D mark draws nothing while the entrance plays and stops when it's off-screen or the tab is hidden (`visibleLoop`). Shaders are compiled up front (`compile` / `compileAsync`), so neither 3D scene stalls the page on its first frame.
+- Videos only load metadata until played, and pause when scrolled away or when the tab is hidden; only one plays at a time. The Video Editing section's code loads as it approaches.
 - Scroll handlers do no layout reads: section and stage positions are cached and re-measured only when the page's size changes. The custom cursor's animation loop stops once it has caught up with the pointer.
-- Animations use `transform` / `opacity` only. Blur is limited to the video control bar and the nav on desktop; touch devices get solid tints instead.
+- Animations use `transform` / `opacity` only. No live `backdrop-filter` blur on the nav or over playing video (tinted backgrounds instead); only the paused play button keeps its frosted glass on desktop.
 
 ## Brand + type
 

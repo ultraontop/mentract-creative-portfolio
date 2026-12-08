@@ -75,7 +75,7 @@ export async function initMark(hero, canvas) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'high-performance' }); }
   catch { return null; }
-  let pr = pixelRatioFor(innerWidth, innerHeight);   // re-fitted to the canvas size in the layout below
+  let pr = pixelRatioFor(innerWidth, innerHeight, { max: 1.5, budget: 1.4e6 });   // re-fitted to the canvas size in the layout below
   renderer.setPixelRatio(pr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -176,8 +176,9 @@ export async function initMark(hero, canvas) {
     }
     return { D: Math.min(h * 0.54, w * 0.8, 600), cy: 0.40 };
   };
+  // the dots are soft round points, so a lighter pixel budget (max 1.5×, ≤1.4 MP) looks the same and halves the fill work
   const layout = (w, h) => {
-    pr = pixelRatioFor(w, h);
+    pr = pixelRatioFor(w, h, { max: 1.5, budget: 1.4e6 });
     renderer.setPixelRatio(pr); uniforms.uPx.value = pr;
     renderer.setSize(w, h, false);
     const r = canvas.getBoundingClientRect(); L.left = r.left; L.top = r.top + scrollY;   // cached: no layout reads per pointer move
@@ -221,8 +222,10 @@ export async function initMark(hero, canvas) {
   if (/[?&]debug\b/.test(location.search)) window.__mark = { pose: (y, x = 0) => { pose = { y, x }; }, play: () => { pose = null; } };
   // the hero's dots gather as the entrance's favicon window opens; with no entrance, just after load
   let startAt = Infinity;
+  renderer.compile(scene, camera);                           // shaders ready now, so the first visible frame doesn't stall
   onIntroReveal(() => { startAt = performance.now() + (document.documentElement.classList.contains('has-intro') ? 0 : 250); });
   visibleLoop(hero, (dt, t) => {
+    if (startAt === Infinity) return;                          // still behind the entrance: the dots are fully transparent, draw nothing
     const appear = clamp((performance.now() - startAt) / 1500, 0, 1), ease = 1 - (1 - appear) ** 3;
     const idle = reduce ? 0 : t;
     if (!spin.down) {

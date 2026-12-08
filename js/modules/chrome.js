@@ -1,45 +1,17 @@
-/* Global chrome: smooth scroll, nav state, progress, reveal-on-scroll, custom cursor */
-import { clamp, lerp, $, $$, prefersReducedMotion, isCoarse } from './util.js';
+/* Global chrome: scrolling, nav state, progress, reveal-on-scroll, custom cursor */
+import { clamp, lerp, $, $$, prefersReducedMotion } from './util.js';
 
-/* ---------------- Smooth scroll (wheel-eased; native scroll everywhere else) ---------------- */
+/* ---------------- Scrolling ----------------
+   The browser's own scrolling is used everywhere: it runs off the main thread, so it stays smooth even while the 3D hero and
+   badges are drawing (a JS wheel-scroller competes with them for every frame). Only in-page jumps (nav links) are animated,
+   with the browser's built-in smooth scroll. */
 export function initSmoothScroll() {
-  const html = document.documentElement;
-  const api = {
-    scrollTo(y) { window.scrollTo({ top: y, behavior: 'smooth' }); },
+  const smooth = !prefersReducedMotion();
+  return {
+    scrollTo(y, { instant = false } = {}) {
+      window.scrollTo({ top: Math.max(0, y), behavior: instant || !smooth ? 'auto' : 'smooth' });
+    },
   };
-  if (prefersReducedMotion() || isCoarse()) { html.classList.add('no-smooth'); return api; }
-
-  const max = () => Math.max(0, html.scrollHeight - innerHeight);
-  let target = scrollY, current = scrollY, raf = 0, last = 0, animating = false;
-
-  const frame = (now) => {
-    const dt = Math.min((now - last) / 1000, 0.05); last = now;
-    current = lerp(current, target, 1 - Math.exp(-dt * 8.5));
-    if (Math.abs(target - current) < 0.4) { current = target; animating = false; }
-    window.scrollTo(0, current);
-    if (animating) raf = requestAnimationFrame(frame); else raf = 0;
-  };
-  const kick = () => { animating = true; if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
-
-  addEventListener('wheel', (e) => {
-    if (e.ctrlKey || e.defaultPrevented || document.body.classList.contains('is-locked')) return;
-    if (e.target.closest && e.target.closest('textarea, [data-native-scroll]')) return;
-    e.preventDefault();
-    const unit = e.deltaMode === 1 ? 34 : e.deltaMode === 2 ? innerHeight : 1;
-    if (!animating) { target = scrollY; current = scrollY; }
-    target = clamp(target + e.deltaY * unit, 0, max());
-    kick();
-  }, { passive: false });
-
-  // keep in sync when the page is scrolled by keyboard, scrollbar, anchors or other code
-  addEventListener('scroll', () => { if (!animating) { target = current = scrollY; } }, { passive: true });
-
-  api.scrollTo = (y, { instant = false } = {}) => {
-    target = clamp(y, 0, max());
-    if (instant) { current = target; window.scrollTo(0, target); return; }
-    kick();
-  };
-  return api;
 }
 
 /* ---------------- Anchor links ---------------- */

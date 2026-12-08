@@ -3,7 +3,6 @@
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const damp = (a, b, lambda, dt) => lerp(a, b, 1 - Math.exp(-lambda * dt));
-export const map = (v, a, b, c, d) => c + ((v - a) / (b - a)) * (d - c);
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;

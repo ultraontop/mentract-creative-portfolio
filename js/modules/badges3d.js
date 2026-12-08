@@ -136,7 +136,7 @@ export async function initBadges(visual) {
     const faceCol = new THREE.Color(cfg.face), glowCol = new THREE.Color(cfg.glow);
     const faceMat = new THREE.MeshPhysicalMaterial({
       color: faceCol, metalness: 0.1, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.04,
-      iridescence: 0.25, envMapIntensity: 0.9, emissive: faceCol.clone(), emissiveIntensity: 0.85,
+      envMapIntensity: 0.9, emissive: faceCol.clone(), emissiveIntensity: 0.85,   // (no iridescence: a costly per-pixel effect that barely showed)
     });
     const sideMat = new THREE.MeshPhysicalMaterial({
       color: faceCol.clone().lerp(glowCol, 0.42), metalness: 0.75, roughness: 0.2, clearcoat: 1, envMapIntensity: 1.1,
@@ -205,12 +205,18 @@ export async function initBadges(visual) {
     const right = sideBySide ? Math.min(docW, vr.right + (cp.left - vr.right) * 0.85) : docW;
     canvas.style.left = `${-vr.left}px`; canvas.style.width = `${Math.round(right)}px`;
     cw = Math.max(1, Math.round(right)); ch = Math.max(1, Math.round(canvas.getBoundingClientRect().height));
-    renderer.setPixelRatio(pixelRatioFor(cw, ch, { budget: 1.6e6 }));
+    renderer.setPixelRatio(pixelRatioFor(cw, ch, { budget: 1.2e6 }));
     renderer.setSize(cw, ch, false);
   };
   observeSize(visual, resize);
   addEventListener('resize', resize, { passive: true });
   resize();
+
+  // compile the glass shaders off the main thread before the first frame (the physical material is big: compiling it on the
+  // first render used to freeze scrolling for a moment as the section arrived)
+  badges.forEach((b) => { b.g.visible = true; });
+  try { await renderer.compileAsync(scene, camera); } catch { /* older drivers: it compiles on first render instead */ }
+  badges.forEach((b) => { b.g.visible = false; });
 
   const calm = prefersReducedMotion();
   const halfPi = Math.PI;

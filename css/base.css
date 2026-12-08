@@ -1,7 +1,6 @@
 /* Reset + global typography + shared primitives */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: auto; }
-html.no-smooth { scroll-behavior: smooth; }
 body {
   margin: 0;
   background: var(--paper);
@@ -62,7 +61,6 @@ h1, h2, h3, h4, b, strong, th, em, code { font-weight: var(--fw-semi); font-styl
 .display--md { font-size: clamp(40px, 7vw, 112px); }
 .display .light { font-weight: var(--fw-regular); letter-spacing: -0.05em; }
 .accent { color: var(--accent); }
-.accent-2 { color: var(--accent-2); }
 
 .lede { max-width: 52ch; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.65; color: var(--muted); font-weight: var(--fw-regular); }
 .lede strong { color: var(--fg); font-weight: var(--fw-semi); }

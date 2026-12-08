@@ -169,7 +169,6 @@
   background: radial-gradient(60% 60% at 50% 50%, rgba(10,24,59,.1), rgba(10,24,59,.55));
   transition: opacity .5s var(--ease-out);
 }
-.player__big span { font-weight: var(--fw-bold); font-size: clamp(26px, 3.4vw, 52px); line-height: .95; text-transform: uppercase; letter-spacing: -0.03em; text-shadow: 0 2px 20px rgba(0,0,0,.6); }
 .player__big small {
   color: #fff; padding: 7px 12px; border-radius: 999px;
   background: rgba(10,24,59,.55);
@@ -192,7 +191,7 @@
 .player__bar {
   position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 5; display: flex; align-items: center; gap: 10px;
   padding: 8px 12px 8px 8px; border-radius: var(--r); color: var(--paper);
-  background: rgba(14,18,30,.5); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  background: rgba(12,16,28,.74);   /* tinted, not a live blur: a blur over a playing video is re-computed on every video frame */
   box-shadow: inset 0 0 0 .5px rgba(255,255,255,.16), 0 10px 30px rgba(0,0,0,.25);
 }
 /* Apple-style controls: rounded-rect, frosted, no stroke box; hairline inner highlight, gentle hover + press */
@@ -216,7 +215,6 @@
 .player__knob { position: absolute; left: 0; width: 12px; height: 12px; margin-left: -6px; background: var(--cream); border: 2px solid var(--blue-hi); border-radius: 50%; }
 .player__marks i { position: absolute; top: 5px; width: 1px; height: 12px; background: rgba(244,224,193,.6); }
 .reel__cards-title { margin: clamp(32px, 4vw, 56px) 0 16px; display: flex; gap: 12px; align-items: center; color: var(--muted); }
-.reel__cards-title span { color: var(--accent); }
 .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
 .card { position: relative; text-align: left; border: 1px solid rgba(244,224,193,.2); border-radius: var(--r); padding: 10px 10px 14px; transition: border-color .3s, transform .6s var(--ease-out), background .3s; }
 .card:hover, .card.is-active { border-color: var(--blue-hi); transform: translateY(-4px); background: rgba(62,139,255,.08); }
@@ -378,9 +376,8 @@
 @media (prefers-reduced-motion: reduce) {
   .hero__ring, .hero__scroll-line::after, .dot, .about__ring, .about__mark img, .about__glow, .app__tile { animation: none; }
 }
-/* touch devices: live blur over a playing video is expensive on phone GPUs — use a solid tint instead */
+/* touch devices: no live blur behind the play button either */
 @media (hover: none), (pointer: coarse) {
-  .player__bar { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(12,16,28,.78); }
   .player__big::before { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(255,255,255,.86); }
 }
 
