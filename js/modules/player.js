@@ -1,4 +1,6 @@
 /* Shared video player — used by 04 Video Editing (editing.js) and 05 Motion Graphics (reel.js).
+   Tap / click anywhere on the picture = play / pause. While playing, the control bar slides out of view after ~1.8s
+   (`is-idle`) and returns on pause, mouse movement, keyboard focus or scrubbing — see the "Auto-hiding control bar" block.
    Markup: a `.player` element whose parts carry data-p="video|big|label|play|mute|full|scrub|buf|fill|knob|marks|dur|state".
    `big` (the centre play overlay) and `label` are optional: the Video Editing player has neither, so its frame stays clean.
    Sound is ON by default (falls back to muted only if the browser blocks audible playback); controls are SVG icon buttons;
@@ -59,8 +61,27 @@ export function createPlayer(root, { onTime } = {}) {
   };
   const toggle = () => { if (video.paused) play(); else video.pause(); };
 
+  /* Auto-hiding control bar: while playing it slides down out of the frame after a short idle (so it never covers the
+     bottom of the picture, notably on phones); it comes straight back when the video pauses / ends, on a tap that pauses,
+     on mouse movement, keyboard focus or while the scrubber is being dragged. `is-idle` is the only state (CSS does the slide). */
+  const bar = root.querySelector('.player__bar');
+  const IDLE_MS = 1800;
+  let idleT = 0;
+  const showBar = () => { clearTimeout(idleT); root.classList.remove('is-idle'); };
+  const armIdle = () => {
+    clearTimeout(idleT);
+    if (video.paused || video.ended || dragging) return;
+    idleT = setTimeout(() => {
+      const busy = bar && (bar.matches(':hover') || bar.querySelector(':focus-visible'));
+      if (video.paused || dragging || busy) return armIdle();
+      root.classList.add('is-idle');
+    }, IDLE_MS);
+  };
+  const wake = () => { showBar(); armIdle(); };
+
   function load(it, { autoplay = false, at = 0 } = {}) {
     item = it;
+    showBar();
     root.classList.remove('is-started', 'is-playing');
     video.pause();
     if (it.poster) video.poster = it.poster; else video.removeAttribute('poster');
@@ -95,10 +116,18 @@ export function createPlayer(root, { onTime } = {}) {
   video.addEventListener('play', () => {
     videos.forEach((v) => { if (v !== video && !v.paused) v.pause(); });
     root.classList.add('is-started', 'is-playing'); syncPlay(); if (state) state.textContent = 'Playing';
+    armIdle();
   });
-  video.addEventListener('pause', () => { root.classList.remove('is-playing'); syncPlay(); if (state) state.textContent = 'Paused'; });
-  video.addEventListener('emptied', () => { root.classList.remove('is-playing'); syncPlay(); cancelAnimationFrame(raf); });
-  video.addEventListener('ended', () => { root.classList.remove('is-playing', 'is-started'); syncPlay(); if (state) state.textContent = 'Ended'; });
+  video.addEventListener('pause', () => { root.classList.remove('is-playing'); syncPlay(); if (state) state.textContent = 'Paused'; showBar(); });
+  video.addEventListener('emptied', () => { root.classList.remove('is-playing'); syncPlay(); cancelAnimationFrame(raf); showBar(); });
+  video.addEventListener('ended', () => { root.classList.remove('is-playing', 'is-started'); syncPlay(); if (state) state.textContent = 'Ended'; showBar(); });
+
+  // keep the bar up while the viewer is using it: mouse movement, keyboard focus, any press on a control
+  root.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') wake(); });
+  root.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') armIdle(); });
+  root.addEventListener('keydown', wake);
+  bar.addEventListener('focusin', wake);
+  bar.addEventListener('click', armIdle);
   video.addEventListener('progress', () => {
     if (video.buffered.length && video.duration) buf.style.width = `${(video.buffered.end(video.buffered.length - 1) / video.duration) * 100}%`;
   });
@@ -123,7 +152,8 @@ export function createPlayer(root, { onTime } = {}) {
   };
   scrub.addEventListener('pointerdown', (e) => { dragging = true; scrub.setPointerCapture(e.pointerId); seekTo(e); });
   scrub.addEventListener('pointermove', (e) => { if (dragging) seekTo(e); });
-  scrub.addEventListener('pointerup', () => { dragging = false; });
+  scrub.addEventListener('pointerup', () => { dragging = false; armIdle(); });
+  scrub.addEventListener('pointercancel', () => { dragging = false; armIdle(); });
   scrub.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowRight') video.currentTime += 5; else if (e.key === 'ArrowLeft') video.currentTime -= 5;
     else if (e.key === ' ') { e.preventDefault(); toggle(); } else return;
