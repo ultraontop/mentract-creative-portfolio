@@ -193,7 +193,13 @@
   padding: 8px 12px 8px 8px; border-radius: var(--r); color: var(--paper);
   background: rgba(12,16,28,.74);   /* tinted, not a live blur: a blur over a playing video is re-computed on every video frame */
   box-shadow: inset 0 0 0 .5px rgba(255,255,255,.16), 0 10px 30px rgba(0,0,0,.25);
+  transition: transform .45s var(--ease-out), opacity .3s ease;
 }
+/* while playing and idle, the bar slides down out of the frame (the player clips it) so it never covers the picture;
+   it returns on pause, tap, mouse move, keyboard focus or scrubbing (player.js toggles .is-idle) */
+.player.is-idle .player__bar { transform: translate3d(0, calc(100% + 24px), 0); opacity: 0; pointer-events: none; }
+/* tap / click anywhere on the picture plays or pauses it */
+.player video { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 /* Apple-style controls: rounded-rect, frosted, no stroke box; hairline inner highlight, gentle hover + press */
 .player__btn {
   flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; color: #fff;

@@ -60,7 +60,7 @@
 @media (hover: hover) and (pointer: fine) {
   .js .cursor {
     display: block;
-    position: fixed; z-index: 80; left: 0; top: 0; width: 0; height: 0; pointer-events: none;
+    position: fixed; z-index: 1000; left: 0; top: 0; width: 0; height: 0; pointer-events: none;   /* above everything: nav 50, lightbox 90, entrance 200 */
     opacity: 0; transition: opacity .25s;
   }
   .cursor.is-on { opacity: 1; }
@@ -77,6 +77,8 @@
   body.has-cursor input, body.has-cursor textarea, body.has-cursor select { cursor: text; }
   /* the 3D areas show the glass arrow instead of the browser's grab hand */
   body.has-cursor canvas, body.has-cursor .app__tile, body.has-cursor .app__tile:active { cursor: none !important; }
+  /* an opened graphic / video: the glass arrow stays (on top, z-index above) instead of the browser pointer, including over the video's own controls */
+  body.has-cursor .lightbox, body.has-cursor .lightbox * { cursor: none !important; }
 }
 
 /* ---------- M-ORBIT mascot (js/modules/mascot.js) ----------
