@@ -4,7 +4,7 @@
    so the section modules stay free of hard-coded strings.
 ------------------------------------------------------------------- */
 
-/** Encode a workspace-relative asset path ("Design Graphics/1.png") for use in a URL. */
+/** Encode a workspace-relative asset path ("Design Graphics/1.webp") for use in a URL. */
 export const asset = (path) => path.split('/').map(encodeURIComponent).join('/');
 
 export const SITE = {
@@ -32,7 +32,7 @@ export const VIDEOS = [
     src: asset('Motion Graphics/Final Output - Claude.mp4'),
     poster: '_derived/video/claude.jpg',
     duration: 33.3,
-    meta: '1920×1080 · 30 fps · 0:33',
+    meta: '1280×720 · 30 fps · 0:33',
     frames: [
       { t: 2,  label: 'Hook',     note: 'Mark in. Line types on.',       img: '_derived/video/claude-1.jpg' },
       { t: 8,  label: 'Build',    note: 'Timeline beats drive the cut.', img: '_derived/video/claude-2.jpg' },
@@ -47,7 +47,7 @@ export const VIDEOS = [
     src: asset('Motion Graphics/Final Out - Vex-O.mp4'),   // must match the file name's exact case (Vercel is case-sensitive)
     poster: '_derived/video/vexo.jpg',
     duration: 15,
-    meta: '1920×1080 · 60 fps · 0:15',
+    meta: '1280×720 · 60 fps · 0:15',
     frames: [
       { t: 1,  label: 'Title',     note: 'Wordmark and tagline settle.', img: '_derived/video/vexo-1.jpg' },
       { t: 4,  label: 'Interface', note: 'The tool, in motion.',         img: '_derived/video/vexo-2.jpg' },
@@ -59,7 +59,7 @@ export const VIDEOS = [
 
 /* ---------------- Video editing (04) ----------------
    One entry per edit, shown in order in the Video Editing list. To add one:
-     1. put the file in "Video Editing/" (keep it web-sized — under 25 MB if you upload through github.com)
+     1. put the file in "Video Editing/", compressed for the web (see README → "Compressing media": 720×1280, H.264 CRF 28, ~5–6 MB)
      2. copy an entry below and change `src` to the file name, matching its exact upper/lower case (Vercel is case-sensitive)
    `poster` (a still image), `aspect` ('9 / 16' vertical, '16 / 9' wide, '1 / 1' square), `meta` and `note` are optional. */
 export const EDITS = [
@@ -70,7 +70,7 @@ export const EDITS = [
     poster: '_derived/video/edit-1.jpg',
     duration: 40.9,
     aspect: '9 / 16',
-    meta: 'Vertical 9:16 · 1080×1920 · 0:40',
+    meta: 'Vertical 9:16 · 720×1280 · 0:40',
     note: 'Event footage cut to the beat — stalls, makers and crowd, ending on the date-and-venue card.',
   },
   {
@@ -80,7 +80,7 @@ export const EDITS = [
     poster: '_derived/video/edit-2.jpg',
     duration: 30.3,
     aspect: '9 / 16',
-    meta: 'Vertical 9:16 · 1080×1920 · 0:30',
+    meta: 'Vertical 9:16 · 720×1280 · 0:30',
     note: 'Countdown teaser for the Aala Maathra concert — hosts on camera, day-count titles, closing on the line-up and date card.',
   },
 ];
@@ -102,8 +102,8 @@ export const POSTERS = POSTER_META.map((m, i) => ({
   id: `poster-${i + 1}`,
   n: i + 1,
   ...m,
-  file: `${i + 1}.png`,
-  src: asset(`Design Graphics/${i + 1}.png`),
+  file: `${i + 1}.webp`,
+  src: asset(`Design Graphics/${i + 1}.webp`),
   thumb: `_derived/design/${i + 1}.jpg`,
 }));
 

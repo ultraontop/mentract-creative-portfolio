@@ -1,5 +1,5 @@
 /* Global chrome: scrolling, nav state, progress, reveal-on-scroll, custom cursor */
-import { clamp, lerp, $, $$, prefersReducedMotion } from './util.js';
+import { clamp, lerp, damp, $, $$, prefersReducedMotion } from './util.js';
 
 /* ---------------- Scrolling ----------------
    The browser's own scrolling is used everywhere: it runs off the main thread, so it stays smooth even while the 3D hero and
@@ -152,35 +152,47 @@ export function initReveal() {
   els.forEach((e) => io.observe(e));
 }
 
-/* ---------------- Custom cursor ----------------
-   Eases toward the pointer with a frame-rate-independent spring and stops its animation loop once it has caught up,
-   so an idle mouse costs nothing (and 120/144 Hz screens move it at the same speed as 60 Hz ones). */
+/* ---------------- Custom cursor: a liquid-glass arrow ----------------
+   The arrow's tip is the pointer: its position is written straight from the pointer event (no easing, so it never lags).
+   Only the tilt is animated — it leans in 3D with the pointer's speed and settles flat again — and the rim's colours swing round
+   with it, so the glass seems to catch the light. The loop runs only while it is moving. */
+const LINKS = 'a, button, [role="button"], .row, .poster, .card, .chip, .edit__item, .acc__btn, .player__btn, .player__scrub, .lightbox__nav';
 export function initCursor() {
   if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  const c = $('#cursor'), label = $('#cursorLabel');
+  const c = $('#cursor'), arrow = $('#cursorArrow'), rim = $('#cgRim');
+  if (!c || !arrow) return;
   document.body.classList.add('has-cursor');
-  let x = -100, y = -100, cx = x, cy = y, on = false, raf = 0, last = 0, lastTarget = null;
+  const calm = prefersReducedMotion();
+  let px = -100, py = -100, vx = 0, vy = 0, rx = 0, ry = 0, rimA = 0, lastT = 0, on = false, raf = 0, last = 0, lastTarget = null;
+
   const frame = (now) => {
     const dt = Math.min((now - last) / 1000, 0.05); last = now;
-    const k = 1 - Math.exp(-dt * 16);
-    cx = lerp(cx, x, k); cy = lerp(cy, y, k);
-    if (Math.abs(cx - x) < 0.15 && Math.abs(cy - y) < 0.15) { cx = x; cy = y; raf = 0; }
-    c.style.transform = `translate3d(${cx}px, ${cy}px, 0)`;
-    if (raf) raf = requestAnimationFrame(frame);
+    vx *= Math.exp(-dt * 9); vy *= Math.exp(-dt * 9);              // the speed fades once the pointer stops
+    ry = damp(ry, clamp(vx * 0.025, -34, 34), 11, dt);              // lean toward the way it is going
+    rx = damp(rx, clamp(-vy * 0.025, -34, 34), 11, dt);
+    arrow.style.transform = `perspective(170px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+    const a = ry * 2.4 + rx * 1.6;                                   // the rim's colours turn with the tilt
+    if (rim && Math.abs(a - rimA) > 1) { rimA = a; rim.setAttribute('gradientTransform', `rotate(${a.toFixed(1)} 16 17)`); }
+    if (Math.abs(vx) + Math.abs(vy) > 1 || Math.abs(rx) > 0.05 || Math.abs(ry) > 0.05) raf = requestAnimationFrame(frame);
+    else { raf = 0; arrow.style.transform = ''; }
   };
-  const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  const wake = () => { if (!raf && !calm) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+
   addEventListener('pointermove', (e) => {
-    x = e.clientX; y = e.clientY;
-    if (!on) { on = true; c.classList.add('is-on'); cx = x; cy = y; }
+    const dt = Math.max(6, e.timeStamp - lastT) / 1000; lastT = e.timeStamp;
+    if (!on) { on = true; c.classList.add('is-on'); px = e.clientX; py = e.clientY; vx = vy = 0; }
+    vx = lerp(vx, (e.clientX - px) / dt, 0.4); vy = lerp(vy, (e.clientY - py) / dt, 0.4);
+    px = e.clientX; py = e.clientY;
+    c.style.transform = `translate3d(${px}px, ${py}px, 0)`;
     wake();
     if (e.target === lastTarget) return;              // the hover state only changes when the element under the pointer does
     lastTarget = e.target;
-    const t = e.target.closest ? e.target.closest('[data-cursor]') : null;
-    if (t) { label.textContent = t.dataset.cursor; c.classList.add('has-label'); c.classList.remove('on-link'); }
-    else {
-      c.classList.remove('has-label');
-      c.classList.toggle('on-link', !!(e.target.closest && e.target.closest('a, button, .row, .poster, .card')));
-    }
+    const el = e.target.closest ? e.target : null;
+    c.classList.toggle('is-text', !!(el && el.closest('input, textarea, select, [contenteditable="true"]')));
+    c.classList.toggle('on-link', !!(el && el.closest(LINKS)));
   }, { passive: true });
   document.addEventListener('pointerleave', () => { on = false; c.classList.remove('is-on'); });
+  document.addEventListener('pointerdown', () => c.classList.add('is-down'));
+  addEventListener('pointerup', () => c.classList.remove('is-down'));
+  addEventListener('pointercancel', () => c.classList.remove('is-down'));
 }

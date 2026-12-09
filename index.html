@@ -57,14 +57,41 @@
   <a class="nav__cta" href="#contact">Direct connect <span aria-hidden="true">↗</span></a>
 </header>
 <div class="progress" aria-hidden="true"><i id="progressBar"></i></div>
-<div class="cursor" id="cursor" aria-hidden="true"><span id="cursorLabel"></span></div>
+<!-- Cursor: a liquid-glass arrow (js/modules/chrome.js → initCursor). Its tip is the pointer; it tilts in 3D as you move, and a glass label pill appears over spin / drag / play areas. -->
+<div class="cursor" id="cursor" aria-hidden="true">
+  <div class="cursor__arrow" id="cursorArrow">
+    <svg viewBox="0 0 34 38" width="40" height="45" focusable="false">
+      <defs>
+        <linearGradient id="cgBody" gradientUnits="userSpaceOnUse" x1="5" y1="4" x2="28" y2="30">
+          <stop offset="0" stop-color="#1b2a5c" stop-opacity=".84"/><stop offset=".5" stop-color="#070d24" stop-opacity=".9"/><stop offset="1" stop-color="#1d3a86" stop-opacity=".8"/>
+        </linearGradient>
+        <linearGradient id="cgGlow" gradientUnits="userSpaceOnUse" x1="8" y1="26" x2="24" y2="12">
+          <stop offset="0" stop-color="#3a7bff" stop-opacity=".75"/><stop offset=".6" stop-color="#3a7bff" stop-opacity=".12"/><stop offset="1" stop-color="#ff9a3c" stop-opacity=".45"/>
+        </linearGradient>
+        <linearGradient id="cgRim" gradientUnits="userSpaceOnUse" x1="4" y1="4" x2="29" y2="30">
+          <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#8ec1ff"/><stop offset=".55" stop-color="#2f6bff"/><stop offset=".8" stop-color="#ff9a3c"/><stop offset="1" stop-color="#ffe3c4"/>
+        </linearGradient>
+      </defs>
+      <path d="M4.2 4.2 L29 15.2 L18 18.4 L14.6 30 Z" transform="translate(1.5 1.9)" fill="#1a3f9a" fill-opacity=".5" stroke="#1a3f9a" stroke-opacity=".5" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M4.2 4.2 L29 15.2 L18 18.4 L14.6 30 Z" fill="none" stroke="#ffffff" stroke-opacity=".22" stroke-width="3.6" stroke-linejoin="round"/>
+      <path d="M4.2 4.2 L29 15.2 L18 18.4 L14.6 30 Z" fill="url(#cgBody)" stroke="url(#cgRim)" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M8 9.4 L23.6 15.8 L17.6 17.8 L15.2 25.4 Z" fill="url(#cgGlow)" fill-opacity=".7"/>
+      <path d="M6.6 7.6 L20.4 13.7" stroke="#fff" stroke-opacity=".85" stroke-width="1.1" stroke-linecap="round" fill="none"/>
+      <path d="M24.6 14.9 L20.2 16.2" stroke="#7fb6ff" stroke-opacity=".85" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+      <path d="M15.4 26.6 L16.7 22.2" stroke="#ffb26b" stroke-opacity=".85" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+    </svg>
+  </div>
+</div>
+
+<!-- M-ORBIT, the mascot (js/modules/mascot.js): a small pet in the corner. Drag to spin it; it follows your cursor and reacts to clicks. No UI controls. -->
+<div class="mascot" id="mascot" role="img" aria-label="M-ORBIT, the Mentract Creatives mascot. Drag to spin it; it follows your cursor and reacts to clicks."><canvas aria-hidden="true"></canvas></div>
 
 <main id="top">
 
 <!-- ============ 01 HERO ============ -->
 <section class="section hero" id="hero" data-tone="paper" data-index="01" aria-label="Hero">
   <img class="hero__center-flat" src="Logo/Fevicon.svg" alt="" width="360" height="360">
-  <canvas class="hero__canvas" id="markCanvas" aria-hidden="true" data-cursor="Spin"></canvas>
+  <canvas class="hero__canvas" id="markCanvas" aria-hidden="true"></canvas>
   <div class="hero__vignette" aria-hidden="true"></div>
 
   <div class="hero__ui">
@@ -107,7 +134,7 @@
             <text><textPath href="#aboutRingPath" startOffset="0" textLength="566" lengthAdjust="spacing"><tspan class="about__ring-hi">MENTRACT CREATIVES</tspan> • GRAPHIC DESIGN • VIDEO EDITING • MOTION GRAPHICS • </textPath></text>
           </svg>
           <figure class="about__fig">
-            <img src="about%20me/me.png" alt="Mentract Creatives — studio portrait" width="1236" height="1100" loading="lazy" decoding="async">
+            <img src="about%20me/me.webp" alt="Mentract Creatives — studio portrait" width="1236" height="1100" loading="lazy" decoding="async">
             <span class="about__mark" aria-hidden="true"><i class="about__glow"></i><img src="_derived/logo/mark-white.svg" alt="" width="360" height="360"></span>
           </figure>
         </div>
@@ -116,10 +143,10 @@
              instead. The slots slide in from the sides as the section arrives and back out as it leaves, and the badges follow them. -->
         <canvas class="about__3d" aria-hidden="true"></canvas>
         <ul class="about__apps" aria-label="Software">
-          <li class="app app--ps" data-cursor="Drag"><span class="app__tile" aria-hidden="true"><b>Ps</b></span><span class="sr-only">Photoshop</span></li>
-          <li class="app app--ai" data-cursor="Drag"><span class="app__tile" aria-hidden="true"><b>Ai</b></span><span class="sr-only">Illustrator</span></li>
-          <li class="app app--ae" data-cursor="Drag"><span class="app__tile" aria-hidden="true"><b>Ae</b></span><span class="sr-only">After Effects</span></li>
-          <li class="app app--pr" data-cursor="Drag"><span class="app__tile" aria-hidden="true"><b>Pr</b></span><span class="sr-only">Premiere Pro</span></li>
+          <li class="app app--ps"><span class="app__tile" aria-hidden="true"><b>Ps</b></span><span class="sr-only">Photoshop</span></li>
+          <li class="app app--ai"><span class="app__tile" aria-hidden="true"><b>Ai</b></span><span class="sr-only">Illustrator</span></li>
+          <li class="app app--ae"><span class="app__tile" aria-hidden="true"><b>Ae</b></span><span class="sr-only">After Effects</span></li>
+          <li class="app app--pr"><span class="app__tile" aria-hidden="true"><b>Pr</b></span><span class="sr-only">Premiere Pro</span></li>
         </ul>
       </div>
 
@@ -241,7 +268,7 @@
 
     <div class="reel__tabs" id="reelTabs" role="tablist" aria-label="Choose a motion graphics piece"></div>
 
-    <div class="player hud hud--lg" id="player" data-cursor="Play">
+    <div class="player hud hud--lg" id="player">
       <i class="hud__c1"></i><i class="hud__c2"></i>
       <video data-p="video" playsinline preload="metadata"></video>
       <div class="player__hud mono" aria-hidden="true">

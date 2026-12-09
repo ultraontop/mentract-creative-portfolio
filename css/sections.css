@@ -30,7 +30,7 @@
 
 .hero__title { font-size: clamp(44px, 14.4vw, 252px); line-height: .84; margin-top: auto; letter-spacing: -0.045em; white-space: nowrap; }
 .hero__foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 32px; border-top: 1px solid var(--hair); padding-top: 22px; }
-.hero__cue { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; }
+.hero__cue { display: flex; flex-direction: column; align-items: flex-end; gap: 14px; padding-right: clamp(96px, 10vw, 150px); }   /* leaves the corner free for the mascot */
 .hero__scroll { display: inline-flex; align-items: center; gap: 12px; font-weight: var(--fw-semi); font-size: 11px; line-height: 1; letter-spacing: .16em; text-transform: uppercase; }
 .hero__scroll-line { width: 1px; height: 44px; background: var(--ink); position: relative; overflow: hidden; }
 .hero__scroll-line::after { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: var(--blue); transform: translateY(-100%); animation: drip 1.8s var(--ease-in-out) infinite; }
@@ -57,7 +57,7 @@
 .about__ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; animation: spin 80s linear infinite; }
 .about__ring text { font-family: var(--font); font-weight: var(--fw-semi); font-size: 6.2px; letter-spacing: .2em; fill: rgba(244,224,193,.8); }
 .about__ring .about__ring-hi { fill: #fff; }   /* only MENTRACT CREATIVES is pure white; the rest of the ring stays cream */
-/* the face (void centre at 48.54% / 35% of me.png) sits exactly on the disc's vertical centre line */
+/* the face (void centre at 48.54% / 35% of me.webp) sits exactly on the disc's vertical centre line */
 .about__fig {
   position: absolute; left: 5.34%; top: 7.1%; width: 92%; margin: 0;
   /* lower half follows the disc; the top band stays open so the head can rise above it */
@@ -288,7 +288,7 @@
 .edit__item:active .edit__go { transform: scale(.92); }
 
 /* ---------------- 06 CONTACT ---------------- */
-.contact { padding-bottom: 36px; }
+.contact { padding-bottom: calc(36px + clamp(72px, 11vw, 150px)); }   /* room under the footer so the corner mascot never sits on the footer links */
 .contact .eyebrow { color: rgba(255,255,255,.78); }
 .contact__grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); margin: clamp(40px, 6vw, 80px) 0; align-items: start; }
 .btn--dm { --h: clamp(72px, 9vw, 112px); width: 100%; font-size: clamp(14px, 1.6vw, 20px); background: var(--cream); color: var(--ink); border-color: var(--cream); }
@@ -338,7 +338,7 @@
   .edit__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "head" "stage" "list"; }
   .edit__stage .player { width: min(100%, calc(min(72svh, 680px) * var(--arw, .5625))); }
   .hero__foot { flex-direction: column; align-items: flex-start; }
-  .hero__cue { align-items: flex-start; }
+  .hero__cue { align-items: flex-start; padding-right: 0; }
   .hero__badge { width: 96px; height: 96px; }
   .hero__badge img { width: 48px; height: 48px; }
 }
@@ -348,6 +348,7 @@
   .posters .poster:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }   /* the 9th poster sits centred */
   .hero__title { font-size: clamp(38px, 13.6vw, 140px); }   /* room to spare in any phone font, so PORTFOLIO is never cut */
   .hero__center-flat { top: 47%; width: 64vw; }
+  .hero__hint { max-width: calc(100% - 112px); }   /* wraps before the corner mascot */
   .hero__top { flex-direction: column-reverse; align-items: flex-end; gap: 10px; }
   .hero__top .eyebrow { align-self: flex-start; font-size: 10px; line-height: 1.5; margin-bottom: 0; background: color-mix(in srgb, var(--paper) 78%, transparent); padding: 6px 10px; border-radius: var(--r-xs); }
   .hero__top .eyebrow::before { display: none; }

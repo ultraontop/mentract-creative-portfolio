@@ -53,30 +53,47 @@
 
 /* ---------- Custom cursor (fine pointers only) ---------- */
 .cursor { display: none; }
+/* The cursor is a liquid-glass arrow (the SVG in index.html): dark glass body, an iridescent blue / warm rim, a specular streak.
+   Its tip is the real pointer position (no lag); it tilts in 3D with your movement, grows over links, squeezes on press, and
+   stays a clean arrow everywhere (no label pill). Over text fields the normal text cursor takes over. No blend modes, no
+   filters — only transforms move, so it costs next to nothing. */
 @media (hover: hover) and (pointer: fine) {
   .js .cursor {
-    display: grid; place-items: center;
+    display: block;
     position: fixed; z-index: 80; left: 0; top: 0; width: 0; height: 0; pointer-events: none;
-    mix-blend-mode: difference; opacity: 0; transition: opacity .3s;
+    opacity: 0; transition: opacity .25s;
   }
   .cursor.is-on { opacity: 1; }
-  .cursor::before {
-    content: ''; position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px;
-    border: 1.5px solid #fff; border-radius: 50%;
-    transition: width .35s var(--ease-out), height .35s var(--ease-out), margin .35s var(--ease-out), background .3s;
+  .cursor.is-text { opacity: 0; }
+  /* the arrow's tip (4.2, 4.2 in the SVG's 34 × 38 viewBox, drawn at 40 × 45) sits exactly on the pointer */
+  .cursor__arrow {
+    position: absolute; left: -5px; top: -5px; width: 40px; height: 45px;
+    transform-origin: 19px 20px; transition: scale .28s var(--ease-out);
   }
-  .cursor::after { content: ''; position: absolute; width: 4px; height: 4px; margin: -2px 0 0 -2px; background: #fff; border-radius: 50%; }
-  .cursor span {
-    position: absolute; font-weight: var(--fw-semi); font-size: 10px; line-height: 1; letter-spacing: .12em; text-transform: uppercase;
-    color: #000; opacity: 0; transition: opacity .25s; white-space: nowrap;
-  }
-  .cursor.has-label::before { width: 84px; height: 84px; margin: -42px 0 0 -42px; background: #fff; }
-  .cursor.has-label::after { opacity: 0; }
-  .cursor.has-label span { opacity: 1; }
-  .cursor.on-link::before { width: 52px; height: 52px; margin: -26px 0 0 -26px; }
+  .cursor__arrow svg { display: block; overflow: visible; }
+  .cursor.on-link .cursor__arrow { scale: 1.16; }
+  .cursor.is-down .cursor__arrow { scale: .86; }
   body.has-cursor, body.has-cursor a, body.has-cursor button { cursor: none; }
-  body.has-cursor input, body.has-cursor textarea { cursor: text; }
+  body.has-cursor input, body.has-cursor textarea, body.has-cursor select { cursor: text; }
+  /* the 3D areas show the glass arrow instead of the browser's grab hand */
+  body.has-cursor canvas, body.has-cursor .app__tile, body.has-cursor .app__tile:active { cursor: none !important; }
 }
+
+/* ---------- M-ORBIT mascot (js/modules/mascot.js) ----------
+   A small pet in the bottom-right corner. Only its canvas takes the pointer, so nothing around it is blocked. It pops in once the
+   entrance has finished and steps aside while the lightbox is open. touch-action: pan-y keeps a vertical swipe scrolling the page. */
+.mascot {
+  position: fixed; z-index: 40; right: clamp(6px, 1.4vw, 22px); bottom: clamp(6px, 1.4vw, 22px);
+  width: clamp(132px, 14vw, 200px); aspect-ratio: 1; pointer-events: none;
+  opacity: 0; transform: translateY(18px) scale(.7); transform-origin: 80% 90%;
+  transition: opacity .6s var(--ease-out), transform .9s var(--ease-out);
+}
+.mascot[hidden] { display: none; }
+.mascot.is-on { opacity: 1; transform: none; }
+.mascot canvas { width: 100%; height: 100%; display: block; pointer-events: auto; touch-action: pan-y; cursor: grab; -webkit-tap-highlight-color: transparent; }
+.mascot canvas:active { cursor: grabbing; }
+body.is-locked .mascot, body.is-locked .mascot canvas { opacity: 0; pointer-events: none; }
+@media (max-width: 520px) { .mascot { width: 108px; } }
 
 /* ---------- Lightbox ---------- */
 .lightbox {

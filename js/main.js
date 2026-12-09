@@ -47,6 +47,13 @@ lazy($('#editing'), () => import('./modules/editing.js').then((m) => m.initEditi
 lazy($('.about__visual'), () => import('./modules/badges3d.js').then((m) => m.initBadges($('.about__visual')))
   .catch((e) => console.error('[badges3d]', e)), '700px');
 
+/* ---- M-ORBIT mascot: a pet in the corner (WebGL). Set up once the entrance is over and the browser is idle, so it never competes with it ---- */
+onIntroReveal(() => {
+  const go = () => import('./modules/mascot.js').then((m) => m.initMascot($('#mascot')))
+    .catch((e) => { console.error('[mascot]', e); const b = $('#mascot'); if (b) b.hidden = true; });
+  setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 2000 }) : go()), 700);
+});
+
 /* favicon is wired from the logo manifest too, so the path lives in one place */
 const fav = document.querySelector('link[rel="icon"]');
 if (fav) fav.href = LOGOS.favicon;
