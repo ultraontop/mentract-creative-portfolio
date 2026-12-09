@@ -9,7 +9,8 @@
      cute    the cursor drifting gently up close, or a single click / tap: big round light-blue eyes with a glossy highlight, a tiny "ω"
              mouth. The Blades rock with a gentle, playful back-and-forth turn.
      angry   a secret: only when it is bothered — dragged / flung / spun round fast, or (a brief flare, once per hover) the mouse
-             parked still over a video right after its two nods. Clicks, double-clicks and plain hovering never do it. It swings
+             parked still over a video right after its two nods — but never while a video is playing or the viewer (lightbox) is open:
+             starting a video / opening the viewer cancels a pending or running flare. Clicks, double-clicks and plain hovering never do it. It swings
              round to face you, sharp slanted red eyes, a frown, the whole body vibrating, the Blades whirring with a micro-vibration;
              then it calms to normal (as soon as the mouse is idle, after the first ~2.4 s).
    Only one mood is active at a time, resolved every frame: angry › cute › happy › normal (see "mood" below). A mouse that has
@@ -168,6 +169,16 @@ export function initMascot(box) {
   });
   document.addEventListener('focusout', () => setEngaged(null));
 
+  /* Watching is not bothering: while a video is playing, or a graphic / photo / video is open in the viewer, the parked-mouse flare
+     never fires (and one that is already counting down or running is cancelled the moment the video starts / the viewer opens). */
+  const playing = new Set();                                   // every <video> that is playing right now (the viewer's included)
+  let parkAngry = false;                                       // the current anger came from the parked-mouse flare (not a fast drag)
+  const stopPark = () => { if (engEl) flared = true; if (parkAngry && reactMood === 'angry') { reactMood = null; reactUntil = 0; angryLock = 0; } parkAngry = false; };
+  const mediaOn = (e) => { if (e.target instanceof HTMLVideoElement) { playing.add(e.target); stopPark(); } };
+  const mediaOff = (e) => { if (e.target instanceof HTMLVideoElement) playing.delete(e.target); };
+  for (const t of ['play', 'playing']) document.addEventListener(t, mediaOn, true);              // media events don't bubble: listen in the capture phase
+  for (const t of ['pause', 'ended', 'emptied', 'abort']) document.addEventListener(t, mediaOff, true);
+
   /* ---------------- orbit: drag, inertia, pinch ---------------- */
   const st = { yaw: 0, pitch: 0, vel: 0, dist: DIST.def, distT: DIST.def, lookX: 0, lookY: 0 };
   const pts = new Map();
@@ -234,7 +245,7 @@ export function initMascot(box) {
   let bladeV = 0, spinStart = -1, nextSpin = performance.now() + 2500, lastMood = 'normal', coolUntil = 0;   // Blades: smoothed speed (rad/s) + the normal-mood spin schedule
 
   const tick = (dt, t) => {
-    if (document.body.classList.contains('is-locked')) return;      // the lightbox is open: nothing to draw
+    if (document.body.classList.contains('is-locked')) { stopPark(); return; }   // the viewer is open: nothing to draw, and no parked-mouse anger can be pending
     const now = performance.now();
 
     /* — mood: collect the triggers, then resolve ONE mood by priority (angry › cute › happy › normal) — */
@@ -248,12 +259,14 @@ export function initMascot(box) {
     // angry (secret): flung round hard …
     if (Math.abs(st.vel) > 9 && !dragging) react('angry', 3000);
     // … or the mouse parked over a VIDEO item once its two nods are done: one brief flare per hover, then back to normal
-    if (engEl && engVideo && !flared && !dragging && reactMood !== 'angry' && now - nodStart > NOD_MS && now - Math.max(ptr.moved, nodStart + NOD_MS) > PARK_MS) { flared = true; react('angry', 2400); }
+    if (playing.size) stopPark();                                   // a video is playing: watching, not bothering
+    else if (engEl && engVideo && !flared && !dragging && reactMood !== 'angry' && now - nodStart > NOD_MS && now - Math.max(ptr.moved, nodStart + NOD_MS) > PARK_MS) { flared = true; parkAngry = true; react('angry', 2400); }
     // happy: while the mouse is moving about
     if (ptr.has && now - ptr.moved < 160 && ptr.speed > 30) happyUntil = now + IDLE_MS;
     // calming: a reaction ends when its time is up — and an angry one also as soon as the mouse is idle (after its protected first 2.4 s)
     if (reactMood === 'angry' && now > angryLock && !dragging && Math.abs(st.vel) < 1 && stillFor > IDLE_MS) reactUntil = 0;
-    if (reactMood && now > reactUntil) { if (reactMood === 'angry') coolUntil = now + 1600; reactMood = null; }   // (the Blades wind down gently after anger)
+    if (reactMood && now > reactUntil) { if (reactMood === 'angry') coolUntil = now + 1600; reactMood = null; }
+    if (!reactMood || reactMood !== 'angry') parkAngry = false;       // (a fast-drag anger started later is never mistaken for a parked one)   // (the Blades wind down gently after anger)
     mood = reactMood || (now < happyUntil ? 'happy' : 'normal');
 
     /* — look at the cursor — */
@@ -292,7 +305,7 @@ export function initMascot(box) {
     rig.mat.silver.color.lerpColors(SILVER.dark, SILVER.light, lightK);
 
     /* — blend toward the current mood (and, while hovering something to watch, partway toward the happy face) — */
-    const engT = engEl && mood !== 'angry' ? 1 : 0;
+    const engT = engEl && mood !== 'angry' && !(engVideo && playing.size) ? 1 : 0;   // over a video that is playing it stays calm and neutral: no smile, no lean
     engK = damp(engK, engT, engT ? 7 : 4, dt);
     const E = EXPR[mood], H = EXPR.happy, k = 1 - Math.exp(-dt * 8), eMix = mood === 'cute' ? 0 : engK * 0.8;   // a cute face stays cute while hovering
     for (const key of KEYS) cur[key] += (E[key] + (H[key] - E[key]) * eMix - cur[key]) * k;
