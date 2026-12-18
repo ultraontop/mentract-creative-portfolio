@@ -32,7 +32,7 @@ export function createPlayer(root, { onTime } = {}) {
   const dur = q('dur'), state = q('state');
   videos.add(video);
 
-  let item = null, dragging = false;
+  let item = null, dragging = false, warmed = false, near = false;
 
   video.muted = false; video.volume = 1;
   const syncMute = () => {
@@ -86,8 +86,12 @@ export function createPlayer(root, { onTime } = {}) {
     video.pause();
     if (it.poster) video.poster = it.poster; else video.removeAttribute('poster');
     video.src = it.poster ? it.src : `${it.src}#t=0.1`;     // no poster: show an early frame instead of black
-    video.preload = 'metadata';
-    video.load();
+    // nothing is fetched until the player is near the viewport (warm) or played: in a PSI mobile run the whole 3.2 MB reel MP4 was
+    // downloaded on first load although the section is far below the fold. Autoplay needs the metadata at once.
+    video.preload = autoplay || near || !it.poster ? 'metadata' : 'none';
+    warmed = video.preload !== 'none';
+    // setting `src` already starts the load algorithm and honours preload="none"; an explicit load() would ignore it (Chrome) and fetch anyway
+    if (warmed) video.load();
     syncPlay(); if (state) state.textContent = 'Paused';      // a new source starts paused (loading one fires no 'pause' event)
     const ar = it.aspect || '16 / 9';
     root.style.setProperty('--ar', ar);
@@ -159,6 +163,17 @@ export function createPlayer(root, { onTime } = {}) {
     else if (e.key === ' ') { e.preventDefault(); toggle(); } else return;
     e.preventDefault();
   });
+
+  // fetch the first bytes (metadata only, ~35 KB: the MP4s are +faststart) once the player is about a screen away or is touched
+  const warm = () => {
+    if (warmed || !item) return;
+    warmed = true;
+    if (!video.paused || video.readyState > 0) return;     // already playing / loading (e.g. a frame card was clicked): never restart it
+    video.preload = 'metadata'; video.load();
+  };
+  watchVisible(root, (v) => { near = v; if (v) warm(); }, '900px 0px');
+  root.addEventListener('pointerenter', warm, { once: true });
+  root.addEventListener('focusin', warm, { once: true });
 
   // pause when scrolled away or when the tab is hidden, so no video keeps decoding in the background
   watchVisible(root, (v) => { if (!v && !video.paused) video.pause(); }, '-10% 0px');

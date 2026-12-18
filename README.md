@@ -98,7 +98,10 @@ Every load and refresh starts at section 01 with the entrance playing: `history.
 - Scrolling is the browser's own (no JS wheel-scroller), so it runs off the main thread and stays smooth while the 3D canvases draw. Nav links use the browser's built-in smooth scroll.
 - WebGL canvases use `pixelRatioFor()` (`js/modules/util.js`), lowered so a canvas never renders more than its pixel budget: the hero's dot mark at most 1.5× and ~1.4 M pixels (soft round dots, no MSAA), the About badges ~1.2 M pixels.
 - The hero's 3D mark draws nothing while the entrance plays and stops when it's off-screen or the tab is hidden (`visibleLoop`). Shaders are compiled up front (`compile` / `compileAsync`), so neither 3D scene stalls the page on its first frame.
-- Videos only load metadata until played, and pause when scrolled away or when the tab is hidden; only one plays at a time. The Video Editing section's code loads as it approaches.
+- Videos use `preload="none"` until the player is within ~a screen of the viewport (or hovered / focused), then fetch metadata only (the MP4s are `+faststart`); they pause when scrolled away or when the tab is hidden; only one plays at a time. The Video Editing section's code loads as it approaches.
+- Software-rendered WebGL (SwiftShader, llvmpipe, Basic Render Driver — what PageSpeed Insights' headless Chrome uses, and some VMs / remote desktops) is treated as "no WebGL" by `webglAvailable()`: those visitors get the 2D fallbacks (flat mark, flat badge tiles, no mascot) instead of 300 ms+ frames. Add `?forcewebgl` to the URL to skip that check when testing.
+- The Google Fonts stylesheet is loaded without blocking first paint (`media="print"` + `onload`, with a `<noscript>` fallback).
+- Caching (`vercel.json`): `vendor/three-r187/` is immutable for a year; images, SVG, video and fonts are cached for 30 days (+1 day stale-while-revalidate); HTML, JS and CSS are revalidated every time (their file names are not hashed). **When you replace an image / video / logo, give the new file a new name** (and update `js/config.js` / `index.html`), or visitors can keep the old copy for up to 30 days.
 - Scroll handlers do no layout reads: section and stage positions are cached and re-measured only when the page's size changes. The custom cursor's animation loop stops once it has caught up with the pointer.
 - Animations use `transform` / `opacity` only. No live `backdrop-filter` blur on the nav or over playing video (tinted backgrounds instead); only the paused play button keeps its frosted glass on desktop.
 
@@ -120,7 +123,9 @@ css/        tokens · base · components · sections
 js/config.js        all content: copy, paths, screens
 js/main.js          entry; lazy-loads WebGL / video modules
 js/modules/         intro · mark3d · about · badges3d · player · reel · editing · posters · contact · chrome · lightbox · util
-vendor/three/       three.js r187 + SVGLoader, MeshSurfaceSampler (used by the hero mark)
+vendor/three-r187/  three.js r187 + SVGLoader, MeshSurfaceSampler, BufferGeometryUtils — minified (esbuild --minify, same exports), served
+                    with a 1-year immutable cache (vercel.json). To upgrade three, put the new build in a NEW folder (e.g. three-r188/),
+                    point the importmap in index.html and the vercel.json cache rule at it. vendor/three/ is the old unminified copy (unused; safe to delete)
 Video Editing/      video_editing_file.mp4 (web copy; the 85 MB original is kept outside the repo) · Aala Maathra Event Countdown Video.mp4 (21 MB, re-saved losslessly with fast start)
 _derived/           generated thumbnails, video frames, and the logo lockups: `logo/mentract-creatives-white.svg` (favicon + MENTRACT / CREATIVES, letters outlined from the Nativera font so no font file ships; used in the top bar and footer), `logo/mark-white.svg` (About-me face mark)
 Logo/ Design Graphics/ Motion Graphics/ about me/   your originals (untouched)

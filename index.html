@@ -11,7 +11,9 @@
   <!-- SF UI Display is used where installed (Apple devices); Inter (400/600/900) is the web fallback -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap">
+  <!-- the font stylesheet no longer blocks first paint (PSI: render-blocking, ~780 ms on slow 4G); it applies as soon as it arrives (display=swap) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&display=swap"></noscript>
 
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/base.css">
@@ -29,8 +31,8 @@
   </script>
   <script type="importmap">
     { "imports": {
-        "three": "./vendor/three/three.module.js",
-        "three/addons/": "./vendor/three/addons/"
+        "three": "./vendor/three-r187/three.module.js",
+        "three/addons/": "./vendor/three-r187/addons/"
     } }
   </script>
 </head>
@@ -90,7 +92,7 @@
 
 <!-- ============ 01 HERO ============ -->
 <section class="section hero" id="hero" data-tone="paper" data-index="01" aria-label="Hero">
-  <img class="hero__center-flat" src="Logo/Fevicon.svg" alt="" width="360" height="360">
+  <img class="hero__center-flat" src="Logo/Fevicon.svg" alt="" width="360" height="360" fetchpriority="high">
   <canvas class="hero__canvas" id="markCanvas" aria-hidden="true"></canvas>
   <div class="hero__vignette" aria-hidden="true"></div>
 

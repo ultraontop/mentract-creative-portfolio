@@ -8,12 +8,27 @@ export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const isCoarse = () => matchMedia('(pointer: coarse)').matches;
 
+/* Software renderers (SwiftShader, llvmpipe, Microsoft Basic Render Driver …) draw WebGL on the CPU: one frame of the 24k-dot hero
+   mark takes 300 ms – 1 s there and freezes the page (measured: 20 long tasks, ~29 s total blocking time in a PSI mobile run).
+   Treat them like "no WebGL" so those visitors get the 2D fallbacks instead. `?forcewebgl` skips the check (testing only). */
+const SOFTWARE_GL = /swiftshader|llvmpipe|softpipe|software|basic render|microsoft basic/i;
+let glOk;
 export function webglAvailable() {
   if (/[?&]nowebgl\b/.test(location.search)) return false; // test hook for the 2D fallbacks
+  if (glOk !== undefined) return glOk;                      // probed once (three modules ask)
   try {
     const c = document.createElement('canvas');
-    return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
-  } catch { return false; }
+    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    glOk = !!(window.WebGLRenderingContext && gl);
+    if (glOk && !/[?&]forcewebgl\b/.test(location.search)) {
+      const info = gl.getExtension('WEBGL_debug_renderer_info');
+      const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+      if (SOFTWARE_GL.test(name)) glOk = false;
+    }
+    const lose = gl && gl.getExtension('WEBGL_lose_context');
+    if (lose) lose.loseContext();                           // free the probe context
+  } catch { glOk = false; }
+  return glOk;
 }
 
 /**

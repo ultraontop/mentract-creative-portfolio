@@ -1,0 +1,86 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Mentract Creatives//Speed re-check//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:speed-recheck-20270116@mentract-creative-portfolio
+DTSTAMP:20261219T000000Z
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+SUMMARY:Mentract site speed re-check (PageSpeed field data)
+DESCRIPTION:SPEED RE-CHECK (set 2026-12-19). Site: https://mentract-creati
+ ves-portfolio.vercel.app/ (single-page portfolio\; the only URL to test i
+ s "/"). Static HTML/CSS/ES modules + vendored three.js\, deployed GitHub 
+ -> Vercel\, no build step.\n\nWHAT WAS CHANGED (made 2026-12-19\; confirm
+  it is LIVE before comparing - https://mentract-creatives-portfolio.verce
+ l.app/vendor/three-r187/three.module.js must return 200\, and index.html 
+ must reference vendor/three-r187): minified three.js in a versioned immut
+ able-cache folder\; 30-day cache for images/video/SVG\; Google Fonts CSS 
+ no longer render-blocking\; reel video preload=none until near viewport\;
+  software-rendered WebGL (SwiftShader/llvmpipe) gets the 2D fallbacks\; o
+ n mobile (max-width 700px or pointer coarse) the 3D dot favicon in the he
+ ro and the M-ORBIT mascot are removed (flat favicon instead). Desktop kee
+ ps them.\n\nPAGES + DEVICES TO RE-TEST: https://pagespeed.web.dev/ -> ent
+ er https://mentract-creatives-portfolio.vercel.app/ -> read BOTH the Mobi
+ le and the Desktop tab.\n\nBASELINE ON 2026-12-19\nField data (CrUX\, rol
+ ling 28 days): NO DATA on Mobile and Desktop\, URL-level and origin-level
+  - there was nothing to compare\, so no real-user LCP/INP/CLS/FCP/TTFB va
+ lues exist yet.\nPSI lab\, mobile (Lighthouse 13.8\, Moto G Power\, slow 
+ 4G): Performance 64\, FCP 1.5 s\, LCP 1.5 s\, TBT 28\,710 ms\, CLS 0\, Sp
+ eed Index 6.1 s\, payload 4\,525 KiB (3.29 MB of it the reel MP4)\, JS ~4
+ 75 KiB transferred.\nPSI lab\, desktop: Performance 62\, FCP 0.4 s\, LCP 
+ 0.4 s\, TBT 22\,440 ms\, CLS 0\, Speed Index 3.2 s.\nCause of the huge TB
+ T: PSI's headless Chrome renders WebGL in software\, so each frame of the
+  24k-dot hero mark was a 300-1100 ms main-thread task (20 long tasks). Re
+ al visitors with a GPU are not expected to see that\; this is a lab artif
+ act plus a real problem only for software-GL visitors.\nOwn lab tests (lo
+ cal Lighthouse\, 3 runs\, median): GPU mobile score 74 -> 86 (TBT 855 -> 
+ 512 ms\, Speed Index 6.2 -> 2.5 s)\; software-GL mobile 62 -> 98 (TBT 139
+ \,783 -> 10 ms)\; desktop GPU 93 -> 97\, desktop software-GL 64 -> 100.\n
+ \nWHAT TO COMPARE NOW\n1) Field data block at the top of each PSI tab: do
+ es it show data now? If yes record\, per device and noting URL-level vs o
+ rigin-level: LCP (good <= 2.5 s)\, INP (good <= 200 ms)\, CLS (good <= 0.
+ 1)\, plus FCP and TTFB. Today's values: none (No Data). If still No Data\
+ , say so plainly - it means too little Chrome traffic\, not a pass - and 
+ do NOT substitute the lab score. In that case suggest checking again in a
+ nother 28 days\, and that a custom domain with real traffic is needed for
+  CrUX data.\n2) Lab\, run PSI 3 times per device\, report the medians aga
+ inst the baseline above: Performance\, FCP\, LCP\, TBT\, CLS\, Speed Inde
+ x\, total payload. Expect TBT to be far below 28\,710 ms (mobile) and 22\
+ ,440 ms (desktop) if software-GL fallback is live on mobile\; desktop in 
+ PSI should also drop because PSI uses software GL.\n3) Check the Console 
+ for errors and confirm these still load: /about%20me/me.webp\, /_derived/
+ design/1.jpg\, the reel video plays when clicked\, the contact form build
+ s a brief.\n4) Technical SEO: /robots.txt and /sitemap.xml returned 404 o
+ n 2026-12-19 and there is no canonical tag\; mention if still so.\nDo not
+  claim a field-data improvement from a lab result. Do not ask the owner f
+ or Search Console access\; use PageSpeed Insights only.\n\nPASTE-READY PR
+ OMPT FOR A NEW SESSION:\nRun a speed re-check for https://mentract-creati
+ ves-portfolio.vercel.app/ (single-page static portfolio\, Vercel). Use Pa
+ geSpeed Insights only (no Search Console). I have no access to the earlie
+ r conversation\, so use these notes. On 2026-12-19 the baseline was: fiel
+ d data = No Data (mobile and desktop\, URL and origin level)\; PSI lab mo
+ bile: score 64\, FCP 1.5 s\, LCP 1.5 s\, TBT 28\,710 ms\, CLS 0\, SI 6.1 
+ s\, 4\,525 KiB\; PSI lab desktop: score 62\, FCP 0.4 s\, LCP 0.4 s\, TBT 
+ 22\,440 ms\, CLS 0\, SI 3.2 s. TBT was caused by software-rendered WebGL 
+ in PSI's headless Chrome. First confirm the fixes are live (index.html im
+ portmap points at vendor/three-r187\; /vendor/three-r187/three.module.js 
+ returns 200). Then for Mobile and Desktop: (1) record whether the field-d
+ ata block now has data\, and if so LCP\, INP\, CLS\, FCP\, TTFB\, noting 
+ URL-level vs origin-level\, and compare with 'No Data'\; (2) run PSI 3 ti
+ mes each and report median Performance\, FCP\, LCP\, TBT\, CLS\, SI and p
+ ayload against the baseline\; (3) check the console for errors\; (4) note
+  whether robots.txt\, sitemap.xml and a canonical tag exist (404/none on 
+ 2026-12-19). Treat missing field data as 'no data'\, never as a pass\, an
+ d never present a lab improvement as a field improvement. Finish with a b
+ efore/after table and a plain verdict.
+URL:https://pagespeed.web.dev/
+TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Speed re-check due today
+TRIGGER:PT9H
+END:VALARM
+END:VEVENT
+END:VCALENDAR
