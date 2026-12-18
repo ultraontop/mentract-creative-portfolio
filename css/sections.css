@@ -37,6 +37,17 @@
 @keyframes drip { 0% { transform: translateY(-100%); } 60%, 100% { transform: translateY(100%); } }
 .hero__hint { color: var(--muted); display: flex; align-items: center; gap: 8px; }
 @media (max-width: 700px), (pointer: coarse) { .hero__hint { display: none; } }   /* mobile has no 3D mark to drag (same test as MOBILE_UI in js/main.js); CSS so it never shifts layout */
+/* Hero text and CTAs are fully visible (opacity 1) in the very first paint: they no longer wait for JS to add `.in`. The settle is a
+   CSS-only, transform-only slide that starts from a visible state. With the entrance overlay it is delayed until the favicon window
+   opens (~0.8 s, the `intro:reveal` moment); without it it plays at once. Reduced motion: no movement. */
+.js .hero .reveal, .js .hero .reveal.in { opacity: 1; transform: none; transition: none; }
+.js .hero .reveal { animation: heroSettle 1s var(--ease-out) both; animation-delay: calc(var(--d, 0) * 90ms); }
+.hero .line-mask > span { transform: none; transition: none; animation: heroRise 1.1s var(--ease-out) both; animation-delay: calc(var(--d, 0) * 110ms); }
+.has-intro .hero .reveal { animation-delay: calc(.8s + var(--d, 0) * 90ms); }
+.has-intro .hero .line-mask > span { animation-delay: calc(.8s + var(--d, 0) * 110ms); }
+@keyframes heroSettle { from { transform: translateY(18px); } to { transform: none; } }
+@keyframes heroRise { from { transform: translateY(32%); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .js .hero .reveal, .hero .line-mask > span { animation: none; } }
 .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); animation: blink 1.4s infinite; display: inline-block; flex: none; }
 @keyframes blink { 50% { opacity: .2; } }
 

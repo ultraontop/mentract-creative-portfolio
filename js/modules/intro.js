@@ -3,18 +3,18 @@
      2. GATHER   every dot travels into the Mentract favicon (Logo/Fevicon.svg) — the mesh and the mark are the same dots
      3. ROTATE   the formed dot-favicon makes one clean turn (it starts turning as the last dots land, so there is no dead stop)
      4. LOAD     the favicon opens like a window, still turning, and grows past the screen edges: the site is revealed through it
-   2D canvas only (no three.js), ~2.3 s, pointer-events: none throughout — the page underneath is live and scrollable.
+   2D canvas only (no three.js), ~1 s, pointer-events: none throughout — the page underneath is live and scrollable.
    The mesh starts drawing at once; if the SVG is slow to arrive the mesh simply keeps rippling until it does (never a blank wait),
    and if it never arrives the overlay fades away. index.html adds `has-intro` unless the user prefers reduced motion. */
 import { LOGOS } from '../config.js';
 
 const T = {
-  meshIn: 420,                          // ripple-on of the grid
-  gather: 300, gatherSpread: 300, gatherDur: 760,
-  turn: [1080, 1900],                   // one full turn of the formed mark
-  open: [1760, 2320],                   // the favicon window opens
-  reveal: 1900,                         // hero text + hero 3D mark start (they are seen through the opening window)
-  maxWait: 2600,                        // give up on the SVG after this long
+  meshIn: 180,                          // ripple-on of the grid
+  gather: 130, gatherSpread: 130, gatherDur: 340,
+  turn: [470, 830],                     // one full turn of the formed mark
+  open: [760, 1020],                    // the favicon window opens
+  reveal: 830,                          // hero text + hero 3D mark start (they are seen through the opening window)
+  maxWait: 1500,                        // give up on the SVG after this long
 };
 
 const html = document.documentElement;
@@ -93,7 +93,7 @@ async function run() {
     targets.sort((a, b) => a.d - b.d);
     order.forEach((dot, i) => {
       dot.tx = targets[i].x; dot.ty = targets[i].y;
-      dot.start = T.gather + T.gatherSpread * (1 - dot.dn) + Math.random() * 70;   // far dots leave first
+      dot.start = T.gather + T.gatherSpread * (1 - dot.dn) + Math.random() * 30;   // far dots leave first
       dot.bend = (Math.random() < 0.5 ? -1 : 1) * (0.06 + Math.random() * 0.1);   // each dot curves a little on its way in
     });
     markMask = outline; ready = true;
@@ -144,10 +144,10 @@ async function run() {
         for (const d of dots) {
           if (d.blue !== pass) continue;
           // mesh ripple: each dot pops on as a wave passes from the centre outwards
-          const front = t - d.dn * 300;
-          const on = clamp01(front / 160);
+          const front = t - d.dn * 130;
+          const on = clamp01(front / 70);
           if (on <= 0) continue;
-          const pop = Math.exp(-(((front - 110) / 85) ** 2)) * 0.9;
+          const pop = Math.exp(-(((front - 50) / 40) ** 2)) * 0.9;
           const e = ready ? ease.io(clamp01((t - d.start) / T.gatherDur)) : 0;
           let x = d.x + (d.tx - d.x) * e, y = d.y + (d.ty - d.y) * e;
           if (e > 0 && e < 1) { const sw = Math.sin(Math.PI * e) * d.bend; x += -(d.ty - d.y) * sw; y += (d.tx - d.x) * sw; }

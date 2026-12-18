@@ -142,7 +142,7 @@ body.is-locked { overflow: hidden; }
 .has-intro .intro {
   position: fixed; inset: 0; z-index: 200; display: block; pointer-events: none; background: var(--navy-deep);
   /* safety net: if the script never runs, the overlay still clears itself */
-  animation: introFail .4s ease 3.2s forwards;
+  animation: introFail .3s ease 1.8s forwards;
 }
 .intro__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 @keyframes introFail { to { opacity: 0; visibility: hidden; } }
