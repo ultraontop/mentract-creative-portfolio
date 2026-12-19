@@ -306,7 +306,7 @@
 .edit__item:active .edit__go { transform: scale(.92); }
 
 /* ---------------- 06 M-ORBIT SHOWCASE (js/modules/orbit.js) ----------------
-   Site colours only (css/tokens.css: navy ground, paper type, highlight blue, cream for Shy); red is used for Angry and nothing else.
+   Site colours only (css/tokens.css: navy ground, paper type, highlight blue for every mood); red is used for Angry and nothing else.
    `--mo` follows the mascot's current mood (section[data-mood]). overflow is visible so the mascot's flight is never clipped. */
 .orbit {
   --mo: var(--blue-hi); --mo-beat: 1.5s; --mo-amp: .7;
@@ -317,8 +317,8 @@
     radial-gradient(70% 80% at 72% 50%, color-mix(in srgb, var(--blue) 45%, transparent), transparent 70%),
     var(--bg);
 }
-.orbit[data-mood='happy'] { --mo: var(--blue-hi); --mo-beat: .85s; --mo-amp: 1; }
-.orbit[data-mood='cute']  { --mo: var(--cream); --mo-beat: 2.1s; --mo-amp: .55; }
+.orbit[data-mood='happy'] { --mo-beat: .85s; --mo-amp: 1; }
+.orbit[data-mood='cute']  { --mo-beat: 2.1s; --mo-amp: .55; }
 .orbit[data-mood='angry'] { --mo: #ff5348; --mo-beat: .42s; --mo-amp: 1.25; }
 .orbit__grid { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 112px); align-items: center; }
 .orbit__step { display: flex; gap: 10px; margin-bottom: 22px; font-weight: var(--fw-semi); font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--mo); transition: color .4s; }
@@ -328,12 +328,11 @@
 .orbit__title { font-weight: var(--fw-bold); font-size: clamp(44px, 5.4vw, 92px); font-size: min(clamp(44px, 5.4vw, 92px), 12cqi); line-height: 1.04; letter-spacing: -0.035em; }
 .orbit__title span { display: block; white-space: nowrap; }
 .orbit__title #moT2 { color: var(--mo); transition: color .4s; }
-.orbit__desc { margin-top: 22px; max-width: 40ch; min-height: 3.4em; }
+.orbit__desc { margin-top: 22px; max-width: 40ch; min-height: 4.95em; }   /* room for 3 lines: a longer mood text never moves anything */
 .orbit__panel { margin-top: 34px; max-width: 520px; padding: 14px; border: 1px solid rgba(244, 224, 193, .18); border-radius: var(--r); background: rgba(244, 224, 193, .05); }
 .orbit__moods { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .orbit__pill { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; border-radius: 999px; border: 1px solid transparent; font-weight: var(--fw-semi); font-size: 13px; color: var(--muted); transition: background .25s, color .25s, border-color .25s; }
 .orbit__pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--blue-hi); flex: none; }
-.orbit__pill[data-mood='cute'] i { background: var(--cream); }
 .orbit__pill[data-mood='angry'] i { background: #ff5348; }
 .orbit__pill:hover { color: var(--fg); border-color: rgba(244, 224, 193, .3); }
 .orbit__pill:focus-visible { outline: 2px solid var(--blue-hi); outline-offset: 2px; }
@@ -356,30 +355,34 @@
 .orbit__ring { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; overflow: visible; }
 .orbit__ticks { stroke: rgba(244, 224, 193, .26); stroke-width: 1.8; stroke-dasharray: .28 3.53; }
 .orbit__track { stroke: rgba(244, 224, 193, .14); stroke-width: .25; }
-.orbit__arc { stroke: var(--mo); stroke-width: .4; stroke-dasharray: 96 193; stroke-linecap: round; transform-origin: 50% 50%; transform: rotate(-90deg); transition: stroke .4s; }
-.orbit.is-live.is-inview .orbit__arc { animation: moArc 14s linear infinite; }
-@keyframes moArc { from { transform: rotate(-90deg); } to { transform: rotate(270deg); } }
+/* the progress ring: full by default; js/modules/orbit.js fills it from empty while the moods auto-cycle */
+.orbit__arc { stroke: var(--mo); stroke-width: .7; stroke-dasharray: 100; stroke-dashoffset: 0; stroke-linecap: round; transform-origin: 50% 50%; transform: rotate(-90deg); transition: stroke .4s; }
 .orbit__dock { position: absolute; inset: 7%; }
 .orbit__still { width: 100%; height: 100%; object-fit: contain; }
 .orbit.is-live .orbit__still { display: none; }   /* the real mascot docks here */
-.orbit__chip { position: absolute; z-index: 41; min-width: 150px; padding: 11px 14px 12px; border: 1px solid rgba(244, 224, 193, .18); border-radius: var(--r-sm); background: color-mix(in srgb, var(--navy-deep) 88%, transparent); pointer-events: none; }
+.orbit__chip { position: absolute; z-index: 41; width: 176px; padding: 11px 14px 12px; border: 1px solid rgba(244, 224, 193, .18); border-radius: var(--r-sm); background: color-mix(in srgb, var(--navy-deep) 88%, transparent); pointer-events: none; }
 .orbit__chip span { display: block; margin-bottom: 4px; font-size: 9px; color: var(--muted); }
 .orbit__chip b { font-weight: var(--fw-semi); font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .orbit__chip--eyes { top: 4%; left: -2%; }
 .orbit__chip--blades { bottom: 9%; right: -2%; }
 .orbit:not(.is-live) .orbit__note { display: block; }
+/* stand-in cursor for the Happy demo: outlined and labelled so it is never mistaken for the visitor's own */
+.orbit__demo { position: absolute; left: 0; top: 0; z-index: 42; pointer-events: none; will-change: transform; }
+.orbit__demo[hidden] { display: none; }
+.orbit__demo svg { display: block; margin: -4px 0 0 -4px; fill: var(--paper); stroke: var(--blue); stroke-width: 2.4; stroke-linejoin: round; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .45)); }
+.orbit__demo span { display: inline-block; margin: 2px 0 0 14px; padding: 3px 7px; border-radius: 999px; border: 1px solid var(--blue-hi); background: var(--navy-deep); font-size: 8px; color: var(--fg); }
 @media (max-width: 900px) {
   .orbit { min-height: 0; padding-top: var(--pad-y); }
   .orbit__grid { grid-template-columns: minmax(0, 1fr); }
   .orbit__stage { order: -1; width: min(86%, 380px); }   /* picture first, so the pills that swap it stay on screen with it */
   .orbit__panel { max-width: none; }
-  .orbit__chip { min-width: 0; padding: 8px 10px; }
+  .orbit__chip { width: 138px; padding: 8px 10px; }
   .orbit__chip b { font-size: 12px; }
   .orbit__chip--eyes { top: 0; left: -7%; }
   .orbit__chip--blades { bottom: 1%; right: -7%; }
 }
 @media (max-width: 440px) { .orbit__moods { grid-template-columns: repeat(2, 1fr); } }
-@media (prefers-reduced-motion: reduce) { .orbit.is-live.is-inview .orbit__wave i, .orbit.is-live.is-inview .orbit__arc { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .orbit.is-live.is-inview .orbit__wave i { animation: none; } }
 /* the corner mascot docked into the showcase (desktop) / stepping aside for the still image (narrow desktop windows) */
 .mascot.is-docked { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mascot.is-away { opacity: 0; pointer-events: none; }
