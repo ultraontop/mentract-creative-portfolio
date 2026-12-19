@@ -106,11 +106,14 @@ export function initMascot(box) {
 
   const reduce = prefersReducedMotion();
   let R = { left: 0, top: 0, width: 1, height: 1 };
-  observeSize(canvas, (w, h) => {
+  observeSize(canvas, () => {
+    // layout size, not getBoundingClientRect: the dock flight (js/modules/orbit.js) scales the box with a transform
+    const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
     renderer.setPixelRatio(pixelRatioFor(w, h, { max: 1.5, budget: 0.7e6 }));
     renderer.setSize(w, h, false);
     camera.aspect = w / h; camera.updateProjectionMatrix();
     R = canvas.getBoundingClientRect();
+    renderer.render(scene, camera);                       // resizing clears the canvas: redraw at once so docking never blinks
   });
   addEventListener('resize', () => { R = canvas.getBoundingClientRect(); }, { passive: true });
 
@@ -244,9 +247,21 @@ export function initMascot(box) {
   let lightK = 0, lightT = 0, nextProbe = 0;   // lightK: 0 = over a dark section, 1 = over a light one (eased)
   let bladeV = 0, spinStart = -1, nextSpin = performance.now() + 2500, lastMood = 'normal', coolUntil = 0;   // Blades: smoothed speed (rad/s) + the normal-mood spin schedule
 
+  /* The 06 showcase (js/modules/orbit.js) drives it through the element: data-docked (it sits in the page, so its position moves
+     with scrolling), data-force (a mood picked with the pills, which overrides the reactions) and `morbit:state` going back out. */
+  let forced = null, forcedAt = 0, nextReport = 0;
+
   const tick = (dt, t) => {
     if (document.body.classList.contains('is-locked')) { stopPark(); return; }   // the viewer is open: nothing to draw, and no parked-mouse anger can be pending
     const now = performance.now();
+    const docked = box.dataset.docked === '1';
+    if (docked) R = canvas.getBoundingClientRect();
+    const force = box.dataset.force && EXPR[box.dataset.force] ? box.dataset.force : null;
+    if (force !== forced) {
+      if (forced === 'angry' || force) clearMoods();
+      if (force === 'angry') bumpV += 5;
+      forced = force; forcedAt = now;
+    }
 
     /* — mood: collect the triggers, then resolve ONE mood by priority (angry › cute › happy › normal) — */
     const cx = R.left + R.width / 2, cy = R.top + R.height / 2;
@@ -254,7 +269,7 @@ export function initMascot(box) {
     const speed = now - ptr.t > 120 ? 0 : ptr.speed;
     const stillFor = now - ptr.moved;                                      // how long the mouse has been genuinely still
     // cute: the cursor drifting gently up close (only while it is still being moved a little — a parked cursor lets it settle)
-    const near = ptr.has && !ptr.touch && stillFor < 2500 && Math.hypot(ptr.x - cx, ptr.y - cy) < R.width * 0.85 && speed < 700;
+    const near = ptr.has && !ptr.touch && stillFor < 2500 && Math.hypot(ptr.x - cx, ptr.y - cy) < R.width * (docked ? 0.3 : 0.85) && speed < 700;   // (docked it is big: "close" means over its face)
     if (near && reactMood !== 'angry') { if (!nearSince) nearSince = now; if (now - nearSince > 220) react('cute', 1100); } else nearSince = 0;
     // angry (secret): flung round hard …
     if (Math.abs(st.vel) > 9 && !dragging) react('angry', 3000);
@@ -267,12 +282,13 @@ export function initMascot(box) {
     if (reactMood === 'angry' && now > angryLock && !dragging && Math.abs(st.vel) < 1 && stillFor > IDLE_MS) reactUntil = 0;
     if (reactMood && now > reactUntil) { if (reactMood === 'angry') coolUntil = now + 1600; reactMood = null; }
     if (!reactMood || reactMood !== 'angry') parkAngry = false;       // (a fast-drag anger started later is never mistaken for a parked one)   // (the Blades wind down gently after anger)
-    mood = reactMood || (now < happyUntil ? 'happy' : 'normal');
+    mood = forced || reactMood || (now < happyUntil ? 'happy' : 'normal');
 
     /* — look at the cursor — */
     let tx = 0, ty = 0;
     if (live) { tx = clamp((ptr.x - cx) / (innerWidth * 0.45), -1, 1); ty = clamp((ptr.y - cy) / (innerHeight * 0.45), -1, 1); }
     else if (!reduce) { tx = Math.sin(t * 0.5) * 0.25; ty = Math.sin(t * 0.37) * 0.12; }   // nothing to watch: a lazy glance about
+    if (forced === 'cute' && (now - forcedAt) % 4200 > 1800) { tx = -0.9; ty = 0.35; }   // shy (picked in the showcase): it looks away
     st.lookX = damp(st.lookX, tx, 5, dt); st.lookY = damp(st.lookY, ty, 5, dt);
 
     /* — orbit: inertia, then ease back to face you — */
@@ -377,6 +393,12 @@ export function initMascot(box) {
     orbit.rotation.set(st.pitch, st.yaw, 0);
 
     renderer.render(scene, camera);
+
+    if (docked && now > nextReport) {                          // the showcase's EYES / BLADES chips
+      nextReport = now + 200;
+      const rpm = Math.round(Math.abs(bladeV) * (reduce ? 0.25 : 1) * 60 / TAU);
+      box.dispatchEvent(new CustomEvent('morbit:state', { detail: { mood, rpm } }));
+    }
   };
   const loop = visibleLoop(box, tick, { margin: '0px' });
 

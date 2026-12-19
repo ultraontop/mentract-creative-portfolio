@@ -7,6 +7,7 @@ import { initLightbox } from './modules/lightbox.js';
 import { initAbout } from './modules/about.js';
 import { initPosterWall } from './modules/posters.js';
 import { initContact } from './modules/contact.js';
+import { initOrbit } from './modules/orbit.js';
 
 const safe = (name, fn) => { try { return fn(); } catch (err) { console.error(`[${name}]`, err); } };
 const lazy = (el, load, margin = '600px') => {
@@ -34,6 +35,7 @@ onIntroReveal(() => safe('reveal', initReveal));
    three.js scene is downloaded or drawn there (the About badges still use WebGL). Desktop is unchanged. */
 const MOBILE_UI = matchMedia('(max-width: 700px), (pointer: coarse)').matches;
 if (MOBILE_UI) { const mascotBox = $('#mascot'); if (mascotBox) mascotBox.hidden = true; }   // (the "Drag to spin" hint is hidden in sections.css)
+safe('orbit', initOrbit);   // 06 M-ORBIT showcase: docks that same mascot on desktop, a still image elsewhere (after MOBILE_UI)
 
 /* ---- 01 hero: the 3D Mentract mark (loops on its own, reacts to pointer / hover / drag / scroll) ---- */
 if (!MOBILE_UI) import('./modules/mark3d.js')

@@ -53,6 +53,7 @@
     <a href="#social">Design</a>
     <a href="#editing">Editing</a>
     <a href="#motion">Motion</a>
+    <a href="#orbit">M-ORBIT</a>
     <a href="#contact">Contact</a>
   </nav>
   <div class="nav__idx" aria-hidden="true"><b id="navIdx">01</b></div>
@@ -294,10 +295,49 @@
   </div>
 </section>
 
-<!-- ============ 06 CONTACT ============ -->
-<section class="section contact" id="contact" data-tone="blue" data-index="06" aria-labelledby="contactTitle">
+<!-- ============ 06 M-ORBIT SHOWCASE (js/modules/orbit.js) ============
+     Desktop (min-width 1024px + fine pointer): the one corner mascot flies into #moDockSlot and the pills drive it live.
+     Everywhere else: a still image; the pills swap it. No second canvas is ever created. -->
+<section class="section orbit" id="orbit" data-tone="orbit" data-index="06" data-mood="normal" aria-labelledby="orbitTitle">
+  <div class="section__inner orbit__grid">
+    <div class="orbit__copy">
+      <p class="orbit__step"><b id="moStepN">00</b><span aria-hidden="true">/</span><span id="moStepT">Meet M-ORBIT</span></p>
+      <div aria-live="polite">
+        <h2 class="orbit__title" id="orbitTitle"><span id="moT1">Meet</span> <span id="moT2">M-ORBIT.</span></h2>
+        <p class="lede orbit__desc" id="moDesc">The little pet that lives on the Mentract portfolio and reacts to your cursor.</p>
+      </div>
+
+      <div class="orbit__panel">
+        <div class="orbit__moods" role="group" aria-label="Try M-ORBIT's moods">
+          <button class="orbit__pill" type="button" data-mood="normal" aria-pressed="false"><i aria-hidden="true"></i>Normal</button>
+          <button class="orbit__pill" type="button" data-mood="happy" aria-pressed="false"><i aria-hidden="true"></i>Happy</button>
+          <button class="orbit__pill" type="button" data-mood="cute" aria-pressed="false"><i aria-hidden="true"></i>Shy</button>
+          <button class="orbit__pill" type="button" data-mood="angry" aria-pressed="false"><i aria-hidden="true"></i>Angry</button>
+        </div>
+        <div class="orbit__signal"><span class="mono">Live signal</span><span class="orbit__wave" id="moWave" aria-hidden="true"></span></div>
+      </div>
+      <p class="mono orbit__note">Open on a desktop to play with it live.</p>
+    </div>
+
+    <div class="orbit__stage">
+      <svg class="orbit__ring" viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="orbit__ticks" cx="50" cy="50" r="48.6"/>
+        <circle class="orbit__track" cx="50" cy="50" r="46"/>
+        <circle class="orbit__arc" cx="50" cy="50" r="46"/>
+      </svg>
+      <div class="orbit__dock" id="moDockSlot">
+        <img class="orbit__still" id="moStill" src="_derived/mascot/morbit-normal.webp" alt="M-ORBIT, the Mentract Creatives mascot: blue and silver blades around a dark face" width="720" height="720" loading="lazy" decoding="async">
+      </div>
+      <div class="orbit__chip orbit__chip--eyes"><span class="mono">Eyes</span><b id="moEyes">Slanted · blinking</b></div>
+      <div class="orbit__chip orbit__chip--blades"><span class="mono">Blades</span><b id="moRpm">0 rpm</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 CONTACT ============ -->
+<section class="section contact" id="contact" data-tone="blue" data-index="07" aria-labelledby="contactTitle">
   <div class="section__inner">
-    <p class="eyebrow reveal"><b>06</b> / START A PROJECT</p>
+    <p class="eyebrow reveal"><b>07</b> / START A PROJECT</p>
     <h2 class="display display--md" id="contactTitle">
       <span class="line-mask"><span>Let’s build</span></span>
       <span class="line-mask" style="--d:1"><span>something</span></span>
