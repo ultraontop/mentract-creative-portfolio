@@ -52,5 +52,4 @@
 [data-tone='navy']   { --bg: var(--navy-deep); --fg: var(--paper); --accent: var(--blue-hi); --accent-2: var(--cream); }
 [data-tone='ink']    { --bg: var(--ink);       --fg: var(--paper); --accent: var(--blue-hi); --accent-2: var(--cream); }
 [data-tone='blue']   { --bg: var(--blue);      --fg: #FFFFFF;      --accent: var(--cream);   --accent-2: var(--cream); }
-[data-tone='orbit']  { --bg: #071426;          --fg: #EAF8FF;      --accent: #20D8FF;        --accent-2: #A8E9FF; }   /* 06 M-ORBIT showcase */
 

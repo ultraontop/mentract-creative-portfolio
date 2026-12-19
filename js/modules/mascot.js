@@ -191,6 +191,7 @@ export function initMascot(box) {
 
   const click = () => {                                              // a click / tap on the mascot itself (never on page items)
     bumpV += 4.5;
+    box.dispatchEvent(new Event('morbit:feed'));
     react(reactMood === 'angry' ? 'angry' : 'cute', reactMood === 'angry' ? 1500 : 2800);   // pleased; an angry one just stays angry a moment longer
   };
   canvas.addEventListener('pointerdown', (e) => {
@@ -249,7 +250,7 @@ export function initMascot(box) {
 
   /* The 06 showcase (js/modules/orbit.js) drives it through the element: data-docked (it sits in the page, so its position moves
      with scrolling), data-force (a mood picked with the pills, which overrides the reactions) and `morbit:state` going back out. */
-  let forced = null, forcedAt = 0, nextReport = 0;
+  let forced = null, forcedAt = 0, nextReport = 0, reported = 'normal';
 
   const tick = (dt, t) => {
     if (document.body.classList.contains('is-locked')) { stopPark(); return; }   // the viewer is open: nothing to draw, and no parked-mouse anger can be pending
@@ -283,6 +284,7 @@ export function initMascot(box) {
     if (reactMood && now > reactUntil) { if (reactMood === 'angry') coolUntil = now + 1600; reactMood = null; }
     if (!reactMood || reactMood !== 'angry') parkAngry = false;       // (a fast-drag anger started later is never mistaken for a parked one)   // (the Blades wind down gently after anger)
     mood = forced || reactMood || (now < happyUntil ? 'happy' : 'normal');
+    if (mood !== reported) { reported = mood; box.dispatchEvent(new CustomEvent('morbit:mood', { detail: { mood, forced: !!forced } })); }   // (sound cues)
 
     /* — look at the cursor — */
     let tx = 0, ty = 0;

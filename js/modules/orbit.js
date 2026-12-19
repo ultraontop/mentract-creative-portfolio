@@ -5,6 +5,7 @@
    Anywhere else: a still image, swapped by the pills. Reduced motion: docking is instant and nothing loops.
    Talks to js/modules/mascot.js only through the element: data-docked / data-force in, `morbit:state` events out. */
 import { $, $$, watchVisible, webglAvailable, prefersReducedMotion } from './util.js';
+import { createSound } from './sound.js';
 
 const DESKTOP = '(min-width: 1024px) and (pointer: fine)';
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -17,6 +18,7 @@ const STEPS = {
 };
 const EYES = { normal: 'Slanted · blinking', happy: '^ ^ · tracking you', cute: 'Round · blushing', angry: 'Sharp · red' };
 const STILL_RPM = { normal: 0, happy: 13, cute: 1, angry: 50 };
+const CUE = { normal: 'normal', happy: 'happy', cute: 'shy', angry: 'angry' };   // mood → sound cue
 const STILL = { normal: 'normal', happy: 'happy', cute: 'shy', angry: 'angry' };
 const ANGRY_MS = 5000;   // a forced Angry calms back down to Normal after this long
 
@@ -32,6 +34,8 @@ export function initOrbit() {
   const home = document.createComment('mascot home');   // where the corner mascot lives in the page
   box.before(home);
   const mq = matchMedia(DESKTOP);
+  const sound = createSound();
+  const soundBtn = $('#moSound');
   let docked = false, inSlot = false, selected = null, shownStep = 'meet', calmT = 0, calmSince = -1e9, lastMood = 'normal';
 
   const isLive = () => mq.matches && webglAvailable() && !box.hidden;
@@ -54,15 +58,21 @@ export function initOrbit() {
     if (rpm.textContent !== r) rpm.textContent = r;
   }
 
+  /* ---------------- sound (js/modules/sound.js): off until switched on here ---------------- */
+  const syncSound = () => { soundBtn.textContent = sound.on ? 'Sound on' : 'Sound off'; soundBtn.setAttribute('aria-pressed', String(sound.on)); };
+  soundBtn.addEventListener('click', () => { sound.setOn(!sound.on); syncSound(); if (sound.on) sound.play('normal'); });
+  syncSound();
+
   /* ---------------- moods ---------------- */
-  function select(mood) {                       // mood: 'normal' | 'happy' | 'cute' | 'angry' | null (= free / "Meet")
+  function select(mood, { auto = false } = {}) {   // mood: 'normal' | 'happy' | 'cute' | 'angry' | null (= free / "Meet")
     clearTimeout(calmT);
+    if (mood) sound.play(CUE[mood], { auto });
     selected = mood;
     pills.forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.mood === mood)));
     showStep(mood || 'meet');
     if (isLive()) {
       if (mood) box.dataset.force = mood; else delete box.dataset.force;
-      if (mood === 'angry') calmT = setTimeout(() => select('normal'), ANGRY_MS);
+      if (mood === 'angry') calmT = setTimeout(() => select('normal', { auto: true }), ANGRY_MS);
     } else {
       delete box.dataset.force;
       const m = mood || 'normal';
@@ -76,6 +86,16 @@ export function initOrbit() {
   }));
   // grabbing the docked mascot hands control back to it, so it can be tapped (shy) or flung (angry) for real
   box.addEventListener('pointerdown', () => { if (docked && selected) select(null); });
+  // the mascot's own reactions: while docked every change can be heard; in the corner only Angry and a tap
+  let heard = 'normal';
+  box.addEventListener('morbit:mood', (e) => {
+    const { mood, forced } = e.detail, was = heard;
+    heard = mood;
+    if (forced) return;                                          // picked with a pill: select() already played it
+    if (mood === 'normal' && was !== 'angry') return;            // calming after a happy moment is silent
+    if (docked || mood === 'angry') sound.play(CUE[mood], { auto: true });
+  });
+  box.addEventListener('morbit:feed', () => sound.play('feed'));
   box.addEventListener('morbit:state', (e) => { if (docked) showMood(e.detail.mood, e.detail.rpm); });
 
   /* ---------------- dock / undock (FLIP) ---------------- */
@@ -86,6 +106,7 @@ export function initOrbit() {
     docked = to;
     if (to) slot.appendChild(box); else home.after(box);
     box.classList.toggle('is-docked', to);
+    if (box.classList.contains('is-on')) sound.play(to ? 'dock' : 'undock', { auto: true });
     if (to) { box.dataset.docked = '1'; eyes.textContent = box.classList.contains('is-on') ? eyes.textContent : 'Powering on'; }
     else { delete box.dataset.docked; select(null); }
     if (prefersReducedMotion() || !box.classList.contains('is-on')) return;

@@ -1,8 +1,13 @@
 # Mentract Creatives — Portfolio Web
 
 Static, dependency-free site (plain HTML / CSS / ES modules, Three.js vendored locally). **No build step.**
-Six sections, in this order: 01 Hero · 02 About me · 03 Graphic Design (campaigns) · 04 Video Editing · 05 Motion Graphics · 06 Contact. Nav: About · Design · Editing · Motion · Contact (`#about`, `#social`, `#editing`, `#motion`, `#contact`).
+Seven sections, in this order: 01 Hero · 02 About me · 03 Graphic Design (campaigns) · 04 Video Editing · 05 Motion Graphics · 06 M-ORBIT · 07 Contact. Nav: About · Design · Editing · Motion · M-ORBIT · Contact (`#about`, `#social`, `#editing`, `#motion`, `#orbit`, `#contact`).
+
 Services: **Graphic Design · Motion Graphics · Video Editing**. (The 3D phone section was removed.)
+
+## Section 06 — M-ORBIT showcase (js/modules/orbit.js)
+
+On desktop (`min-width: 1024px` and a fine pointer, hardware WebGL) the corner mascot itself flies into `#moDockSlot` as the section arrives and flies back when it leaves (a FLIP transform; one element, one canvas). The pills force a mood (Normal / Happy / Shy / Angry; Angry calms down after 5 s; pressing the lit pill, or grabbing the mascot, hands control back to it). The EYES and BLADES chips show its live state. Reduced motion: it docks instantly and nothing loops. Sounds (`js/modules/sound.js`): off until the visitor presses "Sound off" in this section; the choice is remembered. Clips go in `assets/audio/` (see the note there); missing ones are synthesized. Elsewhere (phones, tablets, narrow windows) there is no 3D: the pills swap four still images in `_derived/mascot/` (rename them if you re-render them: images are cached for 30 days).
 
 ## Run it locally
 
@@ -64,7 +69,7 @@ A liquid-glass arrow replaces the pointer on mouse devices: a dark translucent g
 
 ## Entrance (js/modules/intro.js)
 
-A 2D canvas overlay, ~2.3 s, `pointer-events: none` (the page underneath is live): **1. mesh** — a regular dot grid ripples on across the whole display; **2. gather** — every dot travels into the Mentract favicon (`Logo/Fevicon.svg`), so the mesh and the mark are the same dots; **3. rotate** — the formed dot-favicon makes one clean turn, starting as the last dots land; **4. load** — the favicon opens as a window (the SVG's own vector outline, crisp at any size), still turning, and grows past the screen edges to reveal the site. The mesh draws immediately; if the SVG is slow it keeps rippling until it arrives, and if it never does the overlay fades away. The hero text and the hero's 3D dot mark start on the `intro:reveal` event (`onIntroReveal()` in `js/modules/util.js`, with a fallback timer). Skipped for `prefers-reduced-motion`.
+A 2D canvas overlay, ~1 s, `pointer-events: none` (the page underneath is live): **1. mesh** — a regular dot grid ripples on across the whole display; **2. gather** — every dot travels into the Mentract favicon (`Logo/Fevicon.svg`), so the mesh and the mark are the same dots; **3. rotate** — the formed dot-favicon makes one clean turn, starting as the last dots land; **4. load** — the favicon opens as a window (the SVG's own vector outline, crisp at any size), still turning, and grows past the screen edges to reveal the site. The mesh draws immediately; if the SVG is slow it keeps rippling until it arrives, and if it never does the overlay fades away. The hero text and the hero's 3D dot mark start on the `intro:reveal` event (`onIntroReveal()` in `js/modules/util.js`, with a fallback timer). Skipped for `prefers-reduced-motion`.
 
 ## Section 02 — About me (js/modules/about.js)
 
