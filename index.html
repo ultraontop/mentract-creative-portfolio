@@ -301,15 +301,15 @@
 <section class="section orbit" id="orbit" data-tone="navy" data-index="06" data-mood="normal" aria-labelledby="orbitTitle">
   <div class="section__inner orbit__grid">
     <div class="orbit__copy">
-      <p class="orbit__step"><b id="moStepN">00</b><span aria-hidden="true">/</span><span id="moStepT">Meet M-ORBIT</span></p>
-      <div aria-live="polite">
-        <h2 class="orbit__title" id="orbitTitle"><span id="moT1">Meet</span> <span id="moT2">M-ORBIT.</span></h2>
-        <p class="lede orbit__desc" id="moDesc">The little pet that lives on the Mentract portfolio and reacts to your cursor.</p>
+      <p class="orbit__step"><b id="moStepN">01</b><span aria-hidden="true">/</span><span id="moStepT">Mood · Normal</span></p>
+      <div id="moCopy" aria-live="off">
+        <h2 class="orbit__title" id="orbitTitle"><span id="moT1">Calm</span> <span id="moT2">by default.</span></h2>
+        <p class="lede orbit__desc" id="moDesc">Slanted eyes, a blink now and then, one slow turn of the blades.</p>
       </div>
 
       <div class="orbit__panel">
         <div class="orbit__moods" role="group" aria-label="Try M-ORBIT's moods">
-          <button class="orbit__pill" type="button" data-mood="normal" aria-pressed="false"><i aria-hidden="true"></i>Normal</button>
+          <button class="orbit__pill" type="button" data-mood="normal" aria-pressed="true"><i aria-hidden="true"></i>Normal</button>
           <button class="orbit__pill" type="button" data-mood="happy" aria-pressed="false"><i aria-hidden="true"></i>Happy</button>
           <button class="orbit__pill" type="button" data-mood="cute" aria-pressed="false"><i aria-hidden="true"></i>Shy</button>
           <button class="orbit__pill" type="button" data-mood="angry" aria-pressed="false"><i aria-hidden="true"></i>Angry</button>
@@ -323,11 +323,13 @@
       <svg class="orbit__ring" viewBox="0 0 100 100" aria-hidden="true">
         <circle class="orbit__ticks" cx="50" cy="50" r="48.6"/>
         <circle class="orbit__track" cx="50" cy="50" r="46"/>
-        <circle class="orbit__arc" cx="50" cy="50" r="46"/>
+        <circle class="orbit__arc" cx="50" cy="50" r="46" pathLength="100"/>
       </svg>
       <div class="orbit__dock" id="moDockSlot">
         <img class="orbit__still" id="moStill" src="_derived/mascot/morbit-normal.webp" alt="M-ORBIT, the Mentract Creatives mascot: blue and silver blades around a dark face" width="720" height="720" loading="lazy" decoding="async">
       </div>
+      <!-- stand-in cursor for the automatic Happy demo (js/modules/orbit.js) -->
+      <div class="orbit__demo" id="moDemo" aria-hidden="true" hidden><svg viewBox="0 0 34 38" width="26" height="29"><path d="M4.2 4.2 L29 15.2 L18 18.4 L14.6 30 Z"/></svg><span class="mono">Demo</span></div>
       <div class="orbit__chip orbit__chip--eyes"><span class="mono">Eyes</span><b id="moEyes">Slanted · blinking</b></div>
       <div class="orbit__chip orbit__chip--blades"><span class="mono">Blades</span><b id="moRpm">0 rpm</b></div>
     </div>

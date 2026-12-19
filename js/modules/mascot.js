@@ -46,7 +46,7 @@ const EXPR = {
 };
 const KEYS = Object.keys(EXPR.normal);
 // happy, cute and normal share the same light-blue glow; only angry turns red
-const BLUE = '#8ff3ff';
+const BLUE = '#a9c9ff';                    // a light tint of the site's highlight blue (no cyan)
 const EYE_COLOR = { happy: new THREE.Color(BLUE), cute: new THREE.Color(BLUE), angry: new THREE.Color('#ff2b22'), normal: new THREE.Color(BLUE) };
 const NORMAL_SPIN_MS = 1200;   // normal: one full turn of the Blades takes this long, then they rest ~4–5 s
 
@@ -93,8 +93,8 @@ export function initMascot(box) {
   scene.environment = studioEnvironment(renderer);
   const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(3, 4, 5);
   const rim = new THREE.DirectionalLight(0x3b8cff, 4.2); rim.position.set(-4, 2, -4);      // vivid blue edge light
-  const cyan = new THREE.DirectionalLight(0x22d8ff, 1.6); cyan.position.set(4, -3, 3);     // a cyan kick from the lower right
-  scene.add(key, rim, cyan, new THREE.HemisphereLight(0x9cc4ff, 0x1a3dd0, 0.7));
+  const kick = new THREE.DirectionalLight(0x3e8bff, 1.6); kick.position.set(4, -3, 3);     // a brand-blue kick from the lower right (was cyan: it swept across the blades)
+  scene.add(key, rim, kick, new THREE.HemisphereLight(0x9cc4ff, 0x1a3dd0, 0.7));
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
 
   // body (bob / sway / pulse) → look-at (turns toward the cursor) → orbit (the user's drag) → the model
@@ -288,7 +288,9 @@ export function initMascot(box) {
 
     /* — look at the cursor — */
     let tx = 0, ty = 0;
-    if (live) { tx = clamp((ptr.x - cx) / (innerWidth * 0.45), -1, 1); ty = clamp((ptr.y - cy) / (innerHeight * 0.45), -1, 1); }
+    const demo = box.dataset.demo ? box.dataset.demo.split(',') : null;   // the showcase's stand-in cursor, until the real one moves
+    if (demo) { tx = clamp((demo[0] - cx) / (R.width * 0.55), -1, 1); ty = clamp((demo[1] - cy) / (R.width * 0.55), -1, 1); }
+    else if (live) { tx = clamp((ptr.x - cx) / (innerWidth * 0.45), -1, 1); ty = clamp((ptr.y - cy) / (innerHeight * 0.45), -1, 1); }
     else if (!reduce) { tx = Math.sin(t * 0.5) * 0.25; ty = Math.sin(t * 0.37) * 0.12; }   // nothing to watch: a lazy glance about
     if (forced === 'cute' && (now - forcedAt) % 4200 > 1800) { tx = -0.9; ty = 0.35; }   // shy (picked in the showcase): it looks away
     st.lookX = damp(st.lookX, tx, 5, dt); st.lookY = damp(st.lookY, ty, 5, dt);

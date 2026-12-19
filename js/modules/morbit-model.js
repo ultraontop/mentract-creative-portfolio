@@ -45,8 +45,8 @@ function makeMaterials() {
       name: 'MOrbit_FaceGloss', color: 0x050d22, metalness: 0.2, roughness: 0.08,
       clearcoat: 1, clearcoatRoughness: 0.02,
     }),
-    eye: new THREE.MeshBasicMaterial({ name: 'MOrbit_EyeGlow', color: 0x22d8ff, toneMapped: false, side: THREE.DoubleSide }),
-    mouth: new THREE.MeshBasicMaterial({ name: 'MOrbit_Mouth', color: 0x22d8ff, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, side: THREE.DoubleSide }),
+    eye: new THREE.MeshBasicMaterial({ name: 'MOrbit_EyeGlow', color: 0x8fb8ff, toneMapped: false, side: THREE.DoubleSide }),
+    mouth: new THREE.MeshBasicMaterial({ name: 'MOrbit_Mouth', color: 0x8fb8ff, transparent: true, opacity: 0, toneMapped: false, depthWrite: false, side: THREE.DoubleSide }),
     spark: new THREE.MeshBasicMaterial({ name: 'MOrbit_EyeSpark', color: 0xffffff, toneMapped: false }),
   };
 }
@@ -173,7 +173,7 @@ function makeEye(mat, haloTex) {
   const mesh = new THREE.Mesh(geo, mat.eye);
   mesh.frustumCulled = false;
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshBasicMaterial({
-    map: haloTex, color: 0x22d8ff, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    map: haloTex, color: 0x3e8bff, transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
   }));
   halo.position.set(0.012, 0, -0.004);
   const spark = new THREE.Mesh(new THREE.SphereGeometry(0.013, 12, 8), mat.spark);
@@ -216,7 +216,7 @@ function makeMouth(mat, haloTex) {
   const mesh = new THREE.Mesh(geo, mat.mouth);
   mesh.frustumCulled = false;
   const halo = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.15), new THREE.MeshBasicMaterial({
-    map: haloTex, color: 0x22d8ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    map: haloTex, color: 0x3e8bff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
   }));
   halo.position.z = -0.003;
   const group = new THREE.Group();
@@ -323,7 +323,7 @@ export function buildMOrbit(config = {}) {
   const blush = [];
   for (const m of [1, -1]) {
     const b = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.12), new THREE.MeshBasicMaterial({
-      map: haloTex, color: 0x9be9ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+      map: haloTex, color: 0xa9c9ff, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
     }));
     b.position.set(0.215 * m, -0.115, 0.468);
     b.rotation.set(0.12, 0.5 * m, 0);
